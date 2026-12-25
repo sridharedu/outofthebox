@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "meta": {
+    "name": "world-110m-offline-baseline",
+    "note": "Compact offline baseline continent polygons. Run `python engine/cli.py fetch-vendors` to replace with full Natural Earth TopoJSON world-110m.json."
+  },
+  "features": [
+    { "type": "Feature", "properties": { "name": "North America", "iso": "NA" }, "geometry": { "type": "Polygon", "coordinates": [[[-165,68],[-130,72],[-82,66],[-55,48],[-76,25],[-92,16],[-82,9],[-106,18],[-124,42],[-148,60],[-165,68]]] } },
+    { "type": "Feature", "properties": { "name": "South America", "iso": "SA" }, "geometry": { "type": "Polygon", "coordinates": [[[-80,10],[-60,8],[-36,-6],[-42,-28],[-66,-54],[-76,-42],[-80,-12],[-80,10]]] } },
+    { "type": "Feature", "properties": { "name": "Europe", "iso": "EU" }, "geometry": { "type": "Polygon", "coordinates": [[[-9,37],[6,44],[10,58],[30,70],[42,58],[30,42],[12,38],[-9,37]]] } },
+    { "type": "Feature", "properties": { "name": "Africa", "iso": "AF" }, "geometry": { "type": "Polygon", "coordinates": [[[-16,32],[12,36],[36,30],[44,12],[36,-22],[20,-34],[10,-16],[4,4],[-16,14],[-16,32]]] } },
+    { "type": "Feature", "properties": { "name": "Asia", "iso": "AS" }, "geometry": { "type": "Polygon", "coordinates": [[[36,42],[62,68],[124,70],[162,62],[144,44],[122,26],[104,2],[78,8],[58,24],[44,32],[36,42]]] } },
+    { "type": "Feature", "properties": { "name": "Australia", "iso": "OC" }, "geometry": { "type": "Polygon", "coordinates": [[[114,-20],[132,-12],[152,-22],[148,-38],[128,-34],[114,-28],[114,-20]]] } }
+  ]
+}

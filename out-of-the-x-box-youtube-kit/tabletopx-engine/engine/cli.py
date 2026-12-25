@@ -8,15 +8,22 @@ from pathlib import Path
 
 
 ENGINE_DIR = Path(__file__).resolve().parent
-COMMANDS = {
-    "render": "render.py",
-    "validate": "validate.py",
-    "new-episode": "new_episode.py",
-    "parse-ssml": "ssml_parser.py",
-    "prep-media": "prep_media.py",
-    "build-presets": "build_presets.py",
-    "build-catalog": "catalog.py",
-    "synth-sfx": "foley_synth.py",
+COMMANDS: dict[str, tuple[str, list[str]]] = {
+    "render": ("render.py", []),
+    "validate": ("validate.py", []),
+    "new-episode": ("new_episode.py", []),
+    "parse-ssml": ("ssml_parser.py", []),
+    "prep-media": ("prep_media.py", []),
+    "build-presets": ("build_presets.py", []),
+    "build-catalog": ("catalog.py", []),
+    "synth-sfx": ("foley_synth.py", []),
+    "search-anim": ("search_anim.py", []),
+    "search-icon": ("icon_tools.py", ["search"]),
+    "pack-icons": ("icon_tools.py", ["pack"]),
+    "remove-bg": ("remove_bg.py", []),
+    "extract-docs": ("extract_docs.py", []),
+    "export-subs": ("export_subs.py", []),
+    "fetch-vendors": ("fetch_vendors.py", []),
 }
 
 
@@ -25,16 +32,18 @@ def main() -> None:
         print("TabletopX Offline Engine CLI")
         print("Usage: python engine/cli.py <command> [args...]")
         print("\nCommands:")
-        for cmd, script in COMMANDS.items():
-            print(f"  {cmd:<15} -> engine/{script}")
+        for cmd, (script, prefix) in COMMANDS.items():
+            extra = (" " + " ".join(prefix)) if prefix else ""
+            print(f"  {cmd:<15} -> engine/{script}{extra}")
         print("\nPreviewer: open engine/preview.html via local server (or run: python -m http.server 3000)")
         return
     cmd = sys.argv[1]
     if cmd not in COMMANDS:
         print(f"Unknown command: {cmd!r}. Valid: {', '.join(COMMANDS)}")
         raise SystemExit(2)
-    script = ENGINE_DIR / COMMANDS[cmd]
-    raise SystemExit(subprocess.call([sys.executable, str(script), *sys.argv[2:]]))
+    script_name, prefix = COMMANDS[cmd]
+    script = ENGINE_DIR / script_name
+    raise SystemExit(subprocess.call([sys.executable, str(script), *prefix, *sys.argv[2:]]))
 
 
 if __name__ == "__main__":

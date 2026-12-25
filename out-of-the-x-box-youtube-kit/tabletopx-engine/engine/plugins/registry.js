@@ -13,6 +13,8 @@
     { id: "systems_metaphors", label: "Systems, Comparisons & Mental Models", short: "Systems" },
     { id: "hooks_callouts", label: "Creator Hooks, Callouts & Transitions", short: "Hooks" },
     { id: "user_media", label: "User Media & Physical Props", short: "Media & Props" },
+    { id: "science_history_objects", label: "Science, History & Objects", short: "Sci & History" },
+    { id: "narrative_psychology", label: "Narrative & Psychology", short: "Psychology" },
   ];
 
   // Backward-compatible map for legacy category names on existing plugins

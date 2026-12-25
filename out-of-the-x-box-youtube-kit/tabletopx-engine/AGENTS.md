@@ -15,10 +15,16 @@ Every new episode lives in `episodes/<name>/`:
 2. **Priority 2 — Optional Online Reference Fetch (Antigravity Only):** When an episode benefits from real-world reference photos, filings, or charts not supplied by the user, Antigravity may fetch them online, save them **locally** inside `episodes/<name>/media/` with source attribution in `media/SOURCES.md`, and reference them via relative paths. The offline renderer itself never calls the network.
 3. **Priority 3 — Full Procedural Fallback (50 Engines · 500 Presets):** If no external media exists for a beat, build rich documentary visuals strictly from the **50 self-registering parametric engines** and **500 curated omni-topic presets** inside `engine/plugins/`.
    - **Fast Two-Pass AI Selection:** Scan the compact **`engine/plugins/catalog_index.json`** (`{ id, engine, variant, category, beatPurpose, moodAffinity, tags, oneLineSummary }`) against the episode's SSML narration and mood comments in a single pass first. Then read full `propsSchema` and defaults from `engine/plugins/catalog.json` **only** for the 15–25 animations chosen for that episode.
-   - Balanced across all 7 omni-topic pillars for **ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx**: `data_finance` (70), `digital_social` (70), `editorial_paper` (80), `time_spatial` (70), `systems_metaphors` (80), `hooks_callouts` (70), `user_media` (60).
+   - Balanced across all 7 live omni-topic pillars for **ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx**: `data_finance` (70), `digital_social` (70), `editorial_paper` (80), `time_spatial` (70), `systems_metaphors` (80), `hooks_callouts` (70), `user_media` (60).
+   - Categories 8 & 9 (`science_history_objects`, `narrative_psychology`) are registered in `engine/plugins/registry.js` and `TOP_100_ROADMAP.json` as upcoming concept slots (no separate new engines required yet).
+
+## Offline Vendor & Icon Bridge (`engine/vendor/`)
+- Loaded automatically in `renderer.html` and `preview.html` via `engine/vendor/vendors.js` (`window.TabletopVendors`) with zero CDN links or runtime network calls.
+- Bundles offline `icons-core.json` (Iconify `prefix:name` format across `lucide`, `tabler`, `ph`, `mdi`, `simple-icons`, `circle-flags`) and compact GeoJSON baselines (`maps/world-110m.json`, `maps/india-states.json`).
+- Optional heavy UMD bundles (`lucide`, `d3-geo`, `topojson-client`, `katex` + `.woff2` fonts, `roughjs`, `lottie-web`, `chart.js`) are hydrated locally on Windows 11 via `fetch-vendors`.
 
 ## Editorial, Language & Visual Direction Rules
-- **Audio/Text Split:** Telugu voiceover on Track 1; crisp English on-screen card headlines, numbers, and exported English captions (`subtitles.en.srt`).
+- **Audio/Text Split:** Telugu voiceover on Track 1; crisp English on-screen card headlines, numbers, and exported English captions (`.en.srt` + `.chapters.txt`, auto-exported on every render).
 - **Seeded Episode DNA & Anti-Repetition:** Every episode uses a seeded serpentine world layout (`new-episode` generates one automatically). **Never** place the same plugin `type` or the same `enter.style` on two consecutive beats.
 - **Exact Default Theme Lock (`out_of_the_x_box`):**
   - Matte obsidian `#080709`
@@ -39,14 +45,21 @@ Every new episode lives in `episodes/<name>/`:
 python engine/cli.py new-episode my_ep
 python engine/cli.py parse-ssml --ssml episodes/my_ep/input/script.ssml --voiceover episodes/my_ep/input/voiceover.wav --out episodes/my_ep/episode.json
 python engine/cli.py prep-media episodes/my_ep
+python engine/cli.py remove-bg episodes/my_ep/input/subject.png --out episodes/my_ep/media/subject_cutout.png
+python engine/cli.py extract-docs episodes/my_ep/input/filing.pdf --out episodes/my_ep/media/notes.json
+python engine/cli.py search-anim "chokepoint map" --mood tension --category time_spatial --limit 5
+python engine/cli.py search-icon "shield" --offline
+python engine/cli.py pack-icons episodes/my_ep --icons lucide:shield,circle-flags:in
 python engine/cli.py validate episodes/my_ep
+python engine/cli.py export-subs episodes/my_ep/episode.json --out-prefix episodes/my_ep/output/final
+python engine/cli.py fetch-vendors --check
 python engine/cli.py build-catalog
 python engine/cli.py synth-sfx --check
 python engine/cli.py render episodes/my_ep/episode.json --draft
 python engine/cli.py render episodes/my_ep/episode.json --vo episodes/my_ep/input/voiceover.wav
 ```
 
-`render.py` automatically serves the engine and episode over an ephemeral `127.0.0.1` HTTP port during Chromium capture and awaits `window.__renderFrame()` (fonts + image decodes + active `<video>` `seeked`).
+`render.py` automatically serves the engine and episode over an ephemeral `127.0.0.1` HTTP port during Chromium capture, awaits `window.__renderFrame()` (fonts + image decodes + active `<video>` `seeked`), and exports matching `.en.srt` + `.chapters.txt` alongside the MP4.
 
 ## Adding Animations
 Follow `docs/ADDING_ANIMATIONS.md`. Drop a single self-registering `.js` file into `engine/plugins/` and run `python engine/cli.py build-catalog`. Do not hardcode animation types in `renderer.js`, `validate.py`, or `render.py`.

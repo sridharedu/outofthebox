@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "meta": {
+    "name": "india-states-offline-baseline",
+    "note": "Compact offline India regional baseline polygons. Run `python engine/cli.py fetch-vendors` to replace with full detailed India states GeoJSON/TopoJSON."
+  },
+  "features": [
+    { "type": "Feature", "properties": { "name": "North India", "code": "IN-N" }, "geometry": { "type": "Polygon", "coordinates": [[[73.8,34.5],[78.6,34.2],[81.0,29.5],[78.0,26.5],[74.5,27.0],[72.5,31.2],[73.8,34.5]]] } },
+    { "type": "Feature", "properties": { "name": "West India", "code": "IN-W" }, "geometry": { "type": "Polygon", "coordinates": [[[68.6,24.2],[74.5,27.0],[76.8,22.2],[73.6,16.2],[71.2,20.2],[68.6,24.2]]] } },
+    { "type": "Feature", "properties": { "name": "Central & East India", "code": "IN-CE" }, "geometry": { "type": "Polygon", "coordinates": [[[76.8,22.2],[78.0,26.5],[88.2,26.2],[88.6,21.4],[83.2,18.2],[78.6,18.8],[76.8,22.2]]] } },
+    { "type": "Feature", "properties": { "name": "South India", "code": "IN-S" }, "geometry": { "type": "Polygon", "coordinates": [[[73.6,16.2],[78.6,18.8],[83.2,18.2],[80.4,11.8],[77.5,8.1],[74.8,12.2],[73.6,16.2]]] } },
+    { "type": "Feature", "properties": { "name": "Northeast India", "code": "IN-NE" }, "geometry": { "type": "Polygon", "coordinates": [[[88.2,26.2],[95.8,28.8],[96.4,24.2],[92.4,22.2],[89.4,25.0],[88.2,26.2]]] } }
+  ]
+}

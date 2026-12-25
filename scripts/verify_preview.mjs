@@ -40,6 +40,16 @@ const REQUIRED_FILES = [
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/build_presets.py",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/catalog.py",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/foley_synth.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/vendor/vendors.js",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/vendor/icons-core.json",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/vendor/maps/world-110m.json",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/vendor/maps/india-states.json",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/search_anim.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/icon_tools.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/remove_bg.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/extract_docs.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/export_subs.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/fetch_vendors.py",
 ];
 
 let errors = 0;
@@ -57,6 +67,9 @@ const jsonPaths = [
   path.join(ENGINE_DIR, "plugins", "catalog.json"),
   path.join(ENGINE_DIR, "plugins", "catalog_index.json"),
   path.join(ENGINE_DIR, "plugins", "TOP_100_ROADMAP.json"),
+  path.join(ENGINE_DIR, "vendor", "icons-core.json"),
+  path.join(ENGINE_DIR, "vendor", "maps", "world-110m.json"),
+  path.join(ENGINE_DIR, "vendor", "maps", "india-states.json"),
   path.join(ENGINE_DIR, "themes", "out_of_the_x_box.json"),
   path.join(ENGINE_DIR, "themes", "slate_newsroom.json"),
   path.join(ENGINE_DIR, "themes", "warm_archive.json"),

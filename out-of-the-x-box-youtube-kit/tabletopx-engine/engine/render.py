@@ -890,6 +890,13 @@ def render_video(
         except Exception:
             temporary_output.unlink(missing_ok=True)
             raise
+        try:
+            from export_subs import write_exports
+
+            srt_path, chapters_path = write_exports(storyboard_path, output.with_suffix(""))
+            print(f"Exported subtitles -> {srt_path} | chapters -> {chapters_path}", flush=True)
+        except Exception as exc:
+            print(f"WARN: subtitle export skipped: {exc}", flush=True)
         elapsed = time.perf_counter() - started
         speed = duration / elapsed if elapsed else 0
         print(
