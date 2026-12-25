@@ -9,6 +9,7 @@ import functools
 import hashlib
 import http.server
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -27,6 +28,18 @@ from foley_synth import SPECS, ensure_library
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RENDERER_URL_PATH = "/engine/renderer.html"
+MOTION_PRESETS = {"throw": 0.38, "place": 0.30, "slide": 0.45, "coin": 0.55}
+
+
+def motion_duration(item: dict[str, Any]) -> float:
+    """Mirror TabletopMotion's default style and duration for audio scheduling."""
+    enter = item.get("enter") or {}
+    style = str(enter.get("style") or "throw")
+    return float(enter.get("duration", MOTION_PRESETS[style]))
+
+
+def landing_time(item: dict[str, Any]) -> float:
+    return float(item.get("enter_at", 0)) + motion_duration(item)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -63,6 +76,37 @@ def load_storyboard(path: Path) -> dict[str, Any]:
             raise ValueError(f"{item_id}.enter_at cannot be negative")
         if item.get("sfx") and item["sfx"] not in SPECS:
             raise ValueError(f"Unknown SFX {item['sfx']!r} on item {item_id}")
+        if item.get("src"):
+            validate_local_asset(path, item["src"], item_id)
+        enter = item.get("enter") or {}
+        if not isinstance(enter, dict):
+            raise ValueError(f"{item_id}.enter must be an object")
+        style = str(enter.get("style") or "throw")
+        if style not in MOTION_PRESETS:
+            raise ValueError(f"Unsupported entrance style on {item_id}: {style!r}")
+        try:
+            duration = motion_duration(item)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{item_id}.enter.duration must be a positive number") from exc
+        if not math.isfinite(duration) or duration <= 0:
+            raise ValueError(f"{item_id}.enter.duration must be a positive number")
+        if "from" in enter and (not isinstance(enter["from"], list) or len(enter["from"]) != 2 or any(not math.isfinite(float(value)) for value in enter["from"])):
+            raise ValueError(f"{item_id}.enter.from must contain [dx, dy]")
+        moves = item.get("moves", [])
+        if any(float(moves[i]["at"]) > float(moves[i + 1]["at"]) for i in range(len(moves) - 1)):
+            raise ValueError(f"{item_id}.moves must be sorted by at")
+        if any(float(move["at"]) < landing_time(item) or float(move.get("duration", 0)) <= 0 for move in moves):
+            raise ValueError(f"{item_id}.moves must start after landing and have positive duration")
+        ride = item.get("ride")
+        if ride is not None:
+            if not isinstance(ride, dict):
+                raise ValueError(f"{item_id}.ride must be an object")
+            try:
+                belt_values = [float(ride[key]) for key in ("x", "y", "straight", "radius", "speed")]
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError(f"{item_id}.ride needs x, y, straight, radius, and speed") from exc
+            if any(not math.isfinite(value) for value in belt_values) or belt_values[2] < 0 or belt_values[3] <= 0:
+                raise ValueError(f"{item_id}.ride needs a positive radius and non-negative straight length")
         points = item.get("cursor_path", [])
         if any(float(points[i]["t"]) > float(points[i + 1]["t"]) for i in range(len(points) - 1)):
             raise ValueError(f"{item_id}.cursor_path must be sorted by time")
@@ -79,6 +123,30 @@ def load_storyboard(path: Path) -> dict[str, Any]:
     for action in storyboard.get("actions", []):
         if action.get("type") == "highlight" and action.get("sfx") and action["sfx"] not in SPECS:
             raise ValueError(f"Unknown action SFX {action['sfx']!r}")
+    generated_ids = set(ids)
+    for pile in storyboard.get("coin_piles", []):
+        pile_id = str(pile.get("id", ""))
+        count = int(pile.get("count", 0))
+        if not pile_id or count < 1 or count > 250 or float(pile.get("radius", 0)) <= 0:
+            raise ValueError("coin_piles need a unique id, count in 1..250, and positive radius")
+        if float(pile.get("enter_at", 0)) < 0 or float(pile.get("stagger", 0.06)) < 0:
+            raise ValueError(f"{pile_id}.enter_at and stagger cannot be negative")
+        if pile.get("sfx") and pile["sfx"] not in SPECS:
+            raise ValueError(f"Unknown SFX {pile['sfx']!r} on coin pile {pile_id}")
+        template = pile.get("item") or {}
+        if not isinstance(template, dict):
+            raise ValueError(f"{pile_id}.item must be an object")
+        if template.get("type", "sticker") not in valid_types:
+            raise ValueError(f"Unsupported coin pile item type on {pile_id}")
+        if template.get("src"):
+            validate_local_asset(path, template["src"], pile_id)
+        if template.get("sfx") and template["sfx"] not in SPECS:
+            raise ValueError(f"Unknown SFX {template['sfx']!r} on coin pile {pile_id}")
+        for index in range(count):
+            generated_id = f"{pile_id}_{index}"
+            if generated_id in generated_ids:
+                raise ValueError(f"Duplicate generated coin item id: {generated_id}")
+            generated_ids.add(generated_id)
     return storyboard
 
 
@@ -115,10 +183,19 @@ def collect_audio_events(storyboard: dict[str, Any]) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
     for item in storyboard.get("items", []):
         if item.get("sfx"):
-            events.append({"at": float(item.get("enter_at", 0)), "name": item["sfx"], "source": item["id"]})
+            events.append({"at": landing_time(item), "name": item["sfx"], "source": item["id"]})
         for point in item.get("cursor_path", []):
             if point.get("click"):
                 events.append({"at": float(point["t"]), "name": "mouse_click", "source": f"{item['id']}.cursor"})
+    for pile in storyboard.get("coin_piles", []):
+        template = pile.get("item") or {}
+        sound = template.get("sfx", pile.get("sfx"))
+        if sound:
+            enter = {"style": "coin", **(template.get("enter") or {})}
+            item = {"enter_at": float(pile.get("enter_at", 0)), "enter": enter}
+            for index in range(int(pile["count"])):
+                item["enter_at"] = float(pile.get("enter_at", 0)) + index * float(pile.get("stagger", 0.06))
+                events.append({"at": landing_time(item), "name": sound, "source": f"{pile['id']}_{index}"})
     for key in storyboard.get("camera", []):
         if key.get("sfx"):
             events.append({"at": float(key["t"]), "name": key["sfx"], "source": "camera"})
@@ -127,6 +204,20 @@ def collect_audio_events(storyboard: dict[str, Any]) -> list[dict[str, Any]]:
             events.append({"at": float(action.get("enter_at", 0)), "name": action["sfx"], "source": action.get("target_id", "action")})
     events.sort(key=lambda event: (event["at"], event["name"], event["source"]))
     return events
+
+
+def validate_local_asset(storyboard_path: Path, relative_asset: str, item_id: str) -> Path:
+    """Keep episode media portable and inside the repository tree."""
+    if Path(relative_asset).is_absolute():
+        raise ValueError(f"{item_id}.src must be a project-relative asset path: {relative_asset}")
+    asset_path = (storyboard_path.parent / relative_asset).resolve()
+    try:
+        asset_path.relative_to(PROJECT_ROOT.resolve())
+    except ValueError as exc:
+        raise ValueError(f"{item_id}.src must stay inside the TabletopX project: {relative_asset}") from exc
+    if not asset_path.is_file():
+        raise FileNotFoundError(f"Storyboard asset not found for {item_id}: {asset_path}")
+    return asset_path
 
 
 def hardware_profile() -> dict[str, int | float]:
@@ -173,8 +264,14 @@ def hash_file(path: Path) -> str:
 def render_fingerprint(storyboard_path: Path, options: dict[str, Any]) -> str:
     """Invalidate segment caches when content, renderer, assets, or settings change."""
     digest = hashlib.sha256()
-    inputs = [storyboard_path, Path(__file__), PROJECT_ROOT / "engine" / "renderer.html", PROJECT_ROOT / "engine" / "renderer.js", PROJECT_ROOT / "engine" / "styles.css"]
+    inputs = [storyboard_path, Path(__file__), PROJECT_ROOT / "engine" / "renderer.html", PROJECT_ROOT / "engine" / "renderer.js", PROJECT_ROOT / "engine" / "motion.js", PROJECT_ROOT / "engine" / "styles.css"]
     inputs.extend(sorted((PROJECT_ROOT / "engine" / "textures").glob("*")))
+    inputs.extend(sorted((PROJECT_ROOT / "engine" / "fonts").glob("*.woff2")))
+    storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
+    sourced_items = list(storyboard.get("items", [])) + [pile.get("item") or {} for pile in storyboard.get("coin_piles", [])]
+    for item in sourced_items:
+        if item.get("src"):
+            inputs.append(validate_local_asset(storyboard_path, item["src"], str(item.get("id", "coin_pile"))))
     for path in inputs:
         if path.is_file():
             digest.update(path.relative_to(PROJECT_ROOT).as_posix().encode("utf-8"))

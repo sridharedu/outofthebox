@@ -13,7 +13,7 @@
 The visual language replicates physical, tactile storytelling:
 - A **single continuous virtual tabletop** (no hard cuts; the camera glides smoothly from beat to beat).
 - **Torn-paper headlines, white-bordered die-cut stickers, editorial news clippings, and dark terminal cards** physically placed onto the surface.
-- **Grounded Z-axis drop physics** with **dynamic contact shadows** that tighten the exact frame an object touches the table.
+- **Hand-thrown and hand-placed paper motion** with **dynamic contact shadows** that tighten the exact frame an object touches the table.
 - **Under-layer surface graphics** (arrows, dashed connectors, concentric pulse rings) painted flat on the table *underneath* all paper cutouts and shadows.
 - **Synchronized dry micro-foley** (paper slaps, cardboard thuds, marker swipes, mechanical clicks, soft camera whooshes) triggered automatically at exact landing timestamps.
 
@@ -73,7 +73,8 @@ tabletopx-engine/
 │   ├── fonts/                     # Local .woff2 fonts (Montserrat, Inter, JetBrains Mono)
 │   ├── sfx/                       # Auto-generated or custom .wav foley library
 │   ├── renderer.html              # Deterministic 2.5D tabletop renderer + interactive --live UI
-│   ├── renderer.js                # Camera rig, SVG torn-paper generator, Z-drop physics, shadows
+│   ├── motion.js                  # Pure throw/place/slide/coin/conveyor motion and shadow poses
+│   ├── renderer.js                # Camera rig, SVG torn-paper generator, applies motion.js poses
 │   ├── styles.css                 # Matte-dark studio lighting, grain, typography, card styles
 │   ├── foley_synth.py             # Synthesizes dry paper_slap, card_thud, marker_swipe, mouse_click, soft_whoosh
 │   └── render.py                  # Main CLI: Playwright frame pipe -> FFmpeg MP4 + audio mix
@@ -129,42 +130,42 @@ python engine/render.py --storyboard episodes/ep01_opening_preview/storyboard.js
   - Apply easing (default: `easeOutQuint(u) = 1 - Math.pow(1 - u, 5)` or custom cubic-bezier `(0.22, 1, 0.36, 1)`).
 
 ### 5.3 Layering Hierarchy (Strict Z-Order)
-Inside `#world`, render 4 distinct stacked layers so depth physics never break:
-1. **Layer 0 (`#layer-table`):** Matte surface gradient, faint architectural grid, subtle surface grain, ghosted corner spider-web/italic `𝑥` marks.
-2. **Layer 1 (`#layer-underlays`):** Flat table-painted SVG graphics (`arrow`, `path`, `rings`). These sit *directly on the table* underneath all shadows and paper.
-3. **Layer 2 (`#layer-shadows`):** Dedicated dynamic contact-shadow elements, one synchronized per placed item.
-4. **Layer 3 (`#layer-items`):** The 3D-transformed paper cutouts (`torn_paper`, `sticker`, `clipping`, `terminal_card`) and autonomous cursors.
-5. **Layer 4 (`#layer-hud`, viewport-locked outside `#world`):** Subtle vignette + optional corner brand watermark (`ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx`).
+Inside `#world`, render these stacked layers:
+1. **Layer 0 (`#layer-table`):** Surface, grid, grain and corner marks.
+2. **Layer 1 (`#layer-underlays`):** Flat table-painted SVG graphics, under all shadows and paper.
+3. **Layer 2 (`#layer-items`):** Shadow and item pairs in landing order (see 6.2), plus cursors.
+4. **Layer 3 (`#layer-hud`, viewport-locked outside `#world`):** Vignette and optional watermark.
 
 ---
 
 ## 6. Component & Physics Specifications (Inch-by-Inch)
 
-### 6.1 Signature "Hand-Placed" Z-Axis Drop Physics
-Every item enters at `enter_at` over `drop_duration` (default: `0.20s`, i.e., `12 frames` at 60fps):
-- **Progress:** `p = clamp((t - enter_at) / drop_duration, 0, 1)`.
-- **Drop Easing (Zero Bounce):** `e = 1 - Math.pow(1 - p, 4)` (quartic ease-out—fast initial descent, crisp tactile stop on the table; real paper never bounces).
-- **Opacity:** Fast ramp over the first 25% of the drop: `opacity = clamp(p / 0.25, 0, 1)`.
-- **3D Transform Interpolation:**
-  - `translateZ`: `320 * (1 - e)` px (starts elevated toward camera, lands at `0px`).
-  - `scale`: `1 + 0.16 * (1 - e)` (reinforces perspective depth).
-  - `rotateX`: `16 * (1 - e)` deg (tilted forward in mid-air, flat on landing).
-  - `rotateY`: `-8 * (1 - e)` deg (slight hand-tilt, flat on landing).
-  - `rotateZ`: Interpolates from `(rest_rotate + 4)` deg to `rest_rotate` (where `rest_rotate` is a subtle human imperfection between `-2.5°` and `+2.5°`).
+### 6.1 Paper Motion (throw, place, slide, coin toss)
+The reference implementation is `engine/motion.js`. All values are pure functions of `t`.
 
-### 6.2 Synchronized Dynamic Contact Shadow
-Rendered in `#layer-shadows` at the exact `(x, y)` and dimensions of its parent item:
-- **While in mid-air (`e = 0`):**
-  - `offsetX = 28px`, `offsetY = 36px`
-  - `blur = 38px`
-  - `opacity = 0.22 * itemOpacity`
-  - `scale = 1.06`
-- **On exact landing (`e = 1`):**
-  - `offsetX = 3px`, `offsetY = 5px`
-  - `blur = 6px`
-  - `opacity = 0.68`
-  - `scale = 1.0`
-- Interpolate every value linearly with `e`. The shadow snaps tight and dark the exact frame the paper touches the desk.
+Each item takes an `enter` object: `{ "style", "duration", "from": [dx, dy], "height", "spin", "flex" }`. Only `style` is normally needed.
+
+| Style | Duration | Behaviour | Use for |
+| :--- | :--- | :--- | :--- |
+| `throw` (default) | `0.38s` | Flies in from off-frame, rotating and curling, then lands flat | Labels, price tags, headlines |
+| `place` | `0.30s` | Short lowering move, as if set down by hand | Clippings, large cards |
+| `slide` | `0.45s` | Skims along the surface | Strips, documents |
+| `coin` | `0.55s` | Arcs and flips, ends face up | Coins, tokens |
+
+- **Landing:** decelerate and stop. No bounce.
+- **Paper flex:** `bend` peaks mid-flight and is zero on landing. Draw bending cards as 10 vertical strips using `strips()`.
+- **Height:** show it with position, scale and shadow. Do not use `translateZ` or `preserve-3d` for stacking.
+- **Moves after landing:** `moves: [{ "at", "duration", "x", "y", "rz" }]`, eased in and out.
+- **Coin piles:** `coinPile()` staggers coins by `0.06s` with seeded resting spots.
+- **Conveyor:** `ride()` carries an item and its shadow around a loop.
+- **Pacing:** leave at least `0.3s` between one landing and the next headline's entry. Coins within a pile may overlap.
+
+### 6.2 Contact Shadow
+The shadow is a separate element with the item's own outline (torn edge included), placed on the point of the table below the paper.
+- In the air: far from the paper, soft (`blur` up to about `37px`) and faint (`0.2`). It may appear before the paper enters the frame.
+- On landing: offset `3px, 5px`, `blur 6px`, `opacity 0.6`.
+- The paper and shadow converge as the paper falls.
+- **A falling item's shadow must darken the cards already under it.** Draw in the order `shadow 1, item 1, shadow 2, item 2`, sorted by landing time. An airborne item is always on top.
 
 ### 6.3 Component Types
 
@@ -206,7 +207,8 @@ If custom `.wav` files are not found in `engine/sfx/`, `foley_synth.py` must pro
 5. **`soft_whoosh.wav` (~550ms):** Smooth low-pass swept pink noise (`180Hz -> 650Hz -> 220Hz`) for subtle camera pans.
 
 **Auto-Sync Mixing in `render.py`:**
-- Parse every `enter_at`, `click`, `highlight`, and camera-pan `sfx` trigger from `storyboard.json`.
+- Play each landing sound at `enter_at + duration` (the landing frame), not at `enter_at`.
+- Parse every landing time, `click`, `highlight`, and camera-pan `sfx` trigger from `storyboard.json`.
 - Build an FFmpeg `filter_complex` using `adelay` (in milliseconds) and `volume` (`-18dB` to `-22dB` for foley; `0dB` for optional `--voiceover`) and `amix=inputs=N:normalize=0`.
 
 ---
@@ -290,7 +292,7 @@ Pre-populate this exact 10.0-second Episode 1 opening shot (**"The Year AI Stopp
       "headline": "AI ONLY TALKED.",
       "rest_rotate": -1.8,
       "enter_at": 0.3,
-      "drop_duration": 0.2,
+      "enter": { "style": "throw" },
       "sfx": "paper_slap"
     },
     {
@@ -302,7 +304,7 @@ Pre-populate this exact 10.0-second Episode 1 opening shot (**"The Year AI Stopp
       "width": 480,
       "rest_rotate": 2.1,
       "enter_at": 1.2,
-      "drop_duration": 0.22,
+      "enter": { "style": "place" },
       "sfx": "card_thud"
     },
     {
@@ -314,7 +316,7 @@ Pre-populate this exact 10.0-second Episode 1 opening shot (**"The Year AI Stopp
       "title": "AGENTIC_RUNNER // 2026",
       "rest_rotate": 1.2,
       "enter_at": 3.2,
-      "drop_duration": 0.22,
+      "enter": { "style": "place" },
       "sfx": "card_thud",
       "pills": [
         { "id": "p1", "text": "BOOKED", "activate_at": 3.85 },
@@ -338,7 +340,7 @@ Pre-populate this exact 10.0-second Episode 1 opening shot (**"The Year AI Stopp
       "html": "Entry-level tasks: <span data-hl='hl_80'>80% AUTOMATED.</span>",
       "rest_rotate": -1.4,
       "enter_at": 6.1,
-      "drop_duration": 0.2,
+      "enter": { "style": "place" },
       "sfx": "paper_slap"
     },
     {
@@ -351,7 +353,7 @@ Pre-populate this exact 10.0-second Episode 1 opening shot (**"The Year AI Stopp
       "headline": "IT STOPPED ASKING.",
       "rest_rotate": 2.0,
       "enter_at": 7.2,
-      "drop_duration": 0.18,
+      "enter": { "style": "throw" },
       "sfx": "paper_slap"
     }
   ],
@@ -377,6 +379,9 @@ Before finishing implementation, the build agent must verify all of the followin
 2. **Keyframe Visual QA:** Render PNGs at `t=1.5s`, `t=4.5s`, `t=7.6s`, and `t=9.5s`. Inspect to confirm:
    - Crisp jagged torn-paper edges and subtle paper grain.
    - Tight contact shadows directly beneath landed cards.
+   - At mid-flight, paper and shadow are clearly apart; on the landing frame they meet.
+   - A falling card's shadow crosses the cards below it.
+   - Each landing sound starts on the landing frame.
    - Underlay arrows and pulse rings render *behind* cards and shadows.
    - No clipped text or exposed world edges at `zoom: 0.55`.
 3. **Full MP4 Render:** Run the full `1920×1080 @ 60fps` CLI command to produce `episodes/ep01_opening_preview/preview.mp4` and verify via `ffprobe` that the output is `10.0s`, `60fps`, `yuv420p`, with an active `aac` audio stream.

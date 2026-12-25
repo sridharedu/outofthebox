@@ -43,9 +43,16 @@ python engine/render.py --storyboard episodes/ep01_opening_preview/storyboard.js
 
 The renderer is offline after Python, a browser, and FFmpeg are installed. It only serves files from this project over loopback; it makes no remote requests. Fonts fall back to Arial/Segoe UI/Consolas until the optional one-time `python engine/setup_fonts.py` setup downloads OFL fonts for consistent typography.
 
+## Paper motion
+
+`engine/motion.js` is loaded before `renderer.js` and drives all item motion as a pure function of virtual time. Set `"enter": { "style": "throw" }` on an item. Styles are `throw`, `place`, `slide` and `coin`; `duration`, `from`, `height`, `spin` and `flex` can override a preset. `moves` handles eased motion after landing, `ride` carries an item and its shadow around a loop, and `coin_piles` expands deterministic token piles. Torn-paper and clipping cards flex as ten rendered strips during flight.
+
+Each item has its own shadow and paper pair in the same layer. The pair stack follows landing order; an airborne item temporarily rises above landed items. Foley cues for an item play at `enter_at + motion duration`, which matches `TabletopMotion.landTime(item)`.
+
 ## Project map
 
 - `engine/renderer.js` is the single pure-time scene evaluator exposed as `window.__renderFrame(frameIndex, fps)`.
+- `engine/motion.js` provides deterministic entrance, landing, shadow, move, coin-pile, conveyor and card-bend calculations.
 - `engine/renderer.html` and `engine/styles.css` contain the paper, tabletop, controls, and fixed viewport.
 - `engine/foley_synth.py` creates the five deterministic dry foley sounds in `engine/sfx/`.
 - `engine/textures/` contains local teal tabletop and paper-relief texture maps used by the renderer.
@@ -53,8 +60,9 @@ The renderer is offline after Python, a browser, and FFmpeg are installed. It on
 - `episodes/` stores declarative storyboards and their source assets.
 - `docs/library_scan.md` records the reusable local engines and pipelines reviewed before this build.
 - `docs/reference_breakdown.md` records visual lessons from the user-provided reference and how this project applies them with original assets.
+- `docs/tabletopx_engine_specification.md` is the current engine requirements source. `docs/spec_coverage.md` maps each requirement to its implementation.
 - MP4s, QA images, and per-episode render folders are generated output and ignored by Git.
 
 ## Determinism and limits
 
-Every captured frame is derived from `t = frameIndex / fps`; seeking, segment boundaries, and render order do not change the scene. Full delivery is 1920×1080 at 60 fps, H.264/yuv420p with AAC at 48 kHz. `--draft` uses 1280×720 at 30 fps. The 8,000×4,000 world coordinates and layer order are part of the renderer contract.
+Every captured frame is derived from `t = frameIndex / fps`; seeking, segment boundaries, and render order do not change the scene. Full delivery is 1920×1080 at 60 fps, H.264/yuv420p with AAC at 48 kHz. `--draft` uses 1280×720 at 30 fps. The 8,000×4,000 world coordinates and layer order are part of the renderer contract. The browser renderer and Python audio scheduler both follow the paper-motion and landing-time rules in section 6 of `docs/tabletopx_engine_specification.md`.

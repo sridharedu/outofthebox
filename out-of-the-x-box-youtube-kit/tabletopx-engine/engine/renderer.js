@@ -10,7 +10,6 @@
   const viewport = document.querySelector("#viewport");
   const world = document.querySelector("#world");
   const underlayLayer = document.querySelector("#layer-underlays");
-  const shadowLayer = document.querySelector("#layer-shadows");
   const itemLayer = document.querySelector("#layer-items");
   const storyParam = new URLSearchParams(location.search).get("storyboard") || "/episodes/ep01_opening_preview/storyboard.json";
   const storyUrl = new URL(storyParam, location.href);
@@ -153,7 +152,7 @@
   function createPresetStickerSvg(preset) {
     if (preset === "coffee_mug") return createCoffeeMugSvg();
     if (preset === "cash_note") return createCashNoteSvg();
-    if (preset === "brand_token") return createBrandTokenSvg();
+    if (preset === "brand_token" || preset === "coin") return createBrandTokenSvg();
     return createChatStickerSvg();
   }
 
@@ -233,12 +232,55 @@
     return card;
   }
 
+  function expandCoinPiles(storyboard) {
+    const items = [...(storyboard.items || [])];
+    for (const pile of storyboard.coin_piles || []) {
+      const template = pile.item || {};
+      for (const coin of TabletopMotion.coinPile(pile)) {
+        items.push({
+          type: "sticker", preset: "coin", width: 120, height: 120,
+          ...template,
+          ...coin,
+          id: coin.id,
+          enter_at: coin.enter_at,
+          enter: { ...coin.enter, ...(template.enter || {}) },
+          sfx: template.sfx || pile.sfx,
+        });
+      }
+    }
+    return items;
+  }
+
+  function createBendStrips(body, width, height, count = 10) {
+    const layer = document.createElement("div");
+    layer.className = "bend-strips";
+    layer.setAttribute("aria-hidden", "true");
+    const stripWidth = width / count;
+    const strips = [];
+    for (let index = 0; index < count; index++) {
+      const left = index * stripWidth;
+      const strip = document.createElement("div");
+      strip.className = "bend-strip";
+      strip.style.left = `${left}px`;
+      strip.style.width = `${index === count - 1 ? width - left : stripWidth}px`;
+      const content = body.cloneNode(true);
+      content.classList.add("bend-strip-content");
+      content.style.left = `${-left}px`;
+      content.style.width = `${width}px`;
+      content.style.height = `${height}px`;
+      strip.appendChild(content);
+      layer.appendChild(strip);
+      strips.push(strip);
+    }
+    return { layer, strips };
+  }
+
   class TabletopRenderer {
     constructor(storyboard, baseUrl) {
       this.storyboard = storyboard;
       this.baseUrl = baseUrl;
+      this.items = expandCoinPiles(storyboard);
       this.itemNodes = new Map();
-      this.shadowNodes = new Map();
       this.underlayNodes = new Map();
       this.clearLayers();
       this.applyTheme();
@@ -250,10 +292,8 @@
 
     clearLayers() {
       underlayLayer.replaceChildren();
-      shadowLayer.replaceChildren();
       itemLayer.replaceChildren();
       this.itemNodes.clear();
-      this.shadowNodes.clear();
       this.underlayNodes.clear();
     }
 
@@ -268,7 +308,7 @@
       viewport.style.height = `${height}px`;
       world.style.width = `${worldWidth}px`;
       world.style.height = `${worldHeight}px`;
-      for (const layer of [document.querySelector("#layer-table"), underlayLayer, shadowLayer, itemLayer]) {
+      for (const layer of [document.querySelector("#layer-table"), underlayLayer, itemLayer]) {
         layer.style.width = `${worldWidth}px`;
         layer.style.height = `${worldHeight}px`;
       }
@@ -322,28 +362,34 @@
     }
 
     buildItems() {
-      const items = this.storyboard.items || [];
-      for (const item of items) {
+      const items = this.items.map((item, sourceIndex) => ({ item, sourceIndex, landAt: TabletopMotion.landTime(item) }));
+      items.sort((a, b) => a.landAt - b.landAt || number(a.item.z_index, 10) - number(b.item.z_index, 10) || a.sourceIndex - b.sourceIndex);
+      for (const [stackIndex, entry] of items.entries()) {
+        const item = entry.item;
         const width = number(item.width, 500);
         const height = number(item.height, item.type === "terminal_card" ? 470 : item.type === "sticker" ? 380 : item.type === "clipping" ? 245 : 250);
+        const pair = document.createElement("div");
+        pair.className = "item-pair";
+        pair.dataset.itemId = item.id;
+        pair.style.width = `${width}px`;
+        pair.style.height = `${height}px`;
+        pair.style.left = `${number(item.x) - width / 2}px`;
+        pair.style.top = `${number(item.y) - height / 2}px`;
+
         const wrapper = document.createElement("div");
-        wrapper.className = `item item-${item.type}`;
+        const bendable = item.type === "torn_paper" || item.type === "clipping";
+        wrapper.className = `item item-${item.type}${bendable ? " item-has-bend" : ""}`;
         wrapper.dataset.itemId = item.id;
         wrapper.style.width = `${width}px`;
         wrapper.style.height = `${height}px`;
-        wrapper.style.left = `${number(item.x) - width / 2}px`;
-        wrapper.style.top = `${number(item.y) - height / 2}px`;
-        wrapper.style.zIndex = String(number(item.z_index, 10));
+        wrapper.style.left = "0px";
+        wrapper.style.top = "0px";
 
         let body;
         let cursor = null;
         let pills = [];
-        let stickerArt = null;
         if (item.type === "torn_paper") body = createPaperItem(item, width, height);
-        else if (item.type === "sticker") {
-          body = createSticker(item, width, height, this.baseUrl);
-          stickerArt = body.querySelector(".sticker-art");
-        }
+        else if (item.type === "sticker") body = createSticker(item, width, height, this.baseUrl);
         else if (item.type === "terminal_card") {
           const result = createTerminal(item, width, height);
           body = result.node;
@@ -352,21 +398,30 @@
         } else if (item.type === "clipping") body = createClipping(item, width, height);
         else throw new Error(`Unsupported item type "${item.type}" (${item.id})`);
         wrapper.appendChild(body);
-        itemLayer.appendChild(wrapper);
 
-        let shadow = null;
-        if (item.type !== "sticker") {
-          shadow = document.createElement("div");
-          shadow.className = "item-shadow";
-          shadow.style.left = `${number(item.x) - width / 2}px`;
-          shadow.style.top = `${number(item.y) - height / 2}px`;
-          shadow.style.width = `${width}px`;
-          shadow.style.height = `${height}px`;
-          shadow.style.zIndex = String(number(item.z_index, 10));
-          shadowLayer.appendChild(shadow);
+        let bendLayer = null;
+        let bendStrips = [];
+        if (bendable) {
+          const bends = createBendStrips(body, width, height);
+          bendLayer = bends.layer;
+          bendStrips = bends.strips;
+          wrapper.appendChild(bendLayer);
         }
-        this.itemNodes.set(item.id, { node: wrapper, data: item, width, height, cursor, pills, stickerArt });
-        this.shadowNodes.set(item.id, shadow);
+
+        const shadow = document.createElement("div");
+        shadow.className = "item-shadow";
+        shadow.setAttribute("aria-hidden", "true");
+        const shadowShape = body.cloneNode(true);
+        shadowShape.classList.add("shadow-shape");
+        shadowShape.querySelectorAll(".terminal-cursor").forEach((cursorNode) => cursorNode.remove());
+        shadowShape.querySelectorAll("[data-hl]").forEach((target) => target.removeAttribute("data-hl"));
+        shadow.appendChild(shadowShape);
+        pair.append(shadow, wrapper);
+        itemLayer.appendChild(pair);
+        this.itemNodes.set(item.id, {
+          pair, node: wrapper, shadow, data: item, width, height, cursor, pills,
+          bendLayer, bendStrips, stackIndex,
+        });
       }
     }
 
@@ -396,36 +451,39 @@
       };
     }
 
-    updateDrop(itemState, shadow, t) {
+    updateMotion(itemState, t) {
       const data = itemState.data;
-      const start = number(data.enter_at);
-      const duration = Math.max(0.001, number(data.drop_duration, 0.2));
-      const p = clamp((t - start) / duration);
-      const e = easeOutQuart(p);
-      const pose = itemPoseAt(data, t);
-      const dx = pose.x - number(data.x);
-      const dy = pose.y - number(data.y);
-      const opacity = clamp(p / 0.25);
-      const z = 320 * (1 - e);
-      const scale = pose.scale * (1 + 0.16 * (1 - e));
-      const rx = 16 * (1 - e);
-      const ry = -8 * (1 - e);
-      const rz = pose.rotateZ + 4 * (1 - e);
-      itemState.node.style.opacity = String(opacity);
-      itemState.node.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,${z.toFixed(3)}px) scale(${scale.toFixed(5)}) rotateX(${rx.toFixed(4)}deg) rotateY(${ry.toFixed(4)}deg) rotateZ(${rz.toFixed(4)}deg)`;
+      const pose = TabletopMotion.pose(data, t);
+      let itemPose = { ...pose.item };
+      let shadowPose = { ...pose.shadow };
+      if (pose.landed) {
+        const moved = TabletopMotion.applyMoves(data, t);
+        itemPose = { ...itemPose, x: moved.x, y: moved.y, rz: moved.rz };
+        shadowPose = { ...shadowPose, x: moved.x + 3, y: moved.y + 5, rz: moved.rz };
+      }
+      if (data.ride) {
+        const ridePose = TabletopMotion.ride(data.ride, t, number(data.ride.offset));
+        itemPose = { ...itemPose, x: ridePose.x, y: ridePose.y, rz: ridePose.rz };
+        shadowPose = { ...shadowPose, x: ridePose.x + 3, y: ridePose.y + 5, rz: ridePose.rz };
+      }
+      const baseX = number(data.x);
+      const baseY = number(data.y);
+      itemState.node.style.opacity = pose.visible ? "1" : "0";
+      itemState.node.style.transform = `translate3d(${(itemPose.x - baseX).toFixed(2)}px,${(itemPose.y - baseY).toFixed(2)}px,0) perspective(1400px) rotateX(${number(itemPose.rx).toFixed(4)}deg) rotateY(${number(itemPose.ry).toFixed(4)}deg) rotateZ(${number(itemPose.rz).toFixed(4)}deg) scale(${number(itemPose.scale, 1).toFixed(5)})`;
+      itemState.shadow.style.opacity = pose.visible ? String(shadowPose.opacity) : "0";
+      itemState.shadow.style.filter = `blur(${number(shadowPose.blur, 6).toFixed(2)}px)`;
+      itemState.shadow.style.transform = `translate3d(${(shadowPose.x - baseX).toFixed(2)}px,${(shadowPose.y - baseY).toFixed(2)}px,0) rotateZ(${number(shadowPose.rz).toFixed(4)}deg) scale(${number(shadowPose.scale, 1).toFixed(5)})`;
+      itemState.pair.style.zIndex = String(pose.landed ? itemState.stackIndex + 1 : 100000 + itemState.stackIndex + 1);
 
-      const sx = lerp(28, 3, e);
-      const sy = lerp(36, 5, e);
-      const blur = lerp(38, 6, e);
-      const shadowOpacity = lerp(0.22 * opacity, 0.68, e);
-      const shadowScale = lerp(1.06, 1, e);
-      if (shadow) {
-        shadow.style.opacity = String(shadowOpacity);
-        shadow.style.filter = `blur(${blur.toFixed(2)}px)`;
-        shadow.style.transform = `translate3d(${(dx + sx).toFixed(2)}px,${(dy + sy).toFixed(2)}px,0) rotate(${pose.rotateZ.toFixed(4)}deg) scale(${(shadowScale * pose.scale).toFixed(5)})`;
-      } else if (itemState.stickerArt) {
-        const stickerOpacity = lerp(0.16 * opacity, 0.48, e);
-        itemState.stickerArt.style.filter = `url(#stickerOutline) drop-shadow(${sx.toFixed(2)}px ${sy.toFixed(2)}px ${blur.toFixed(2)}px rgba(3,9,13,${stickerOpacity.toFixed(3)}))`;
+      if (itemState.bendLayer) {
+        const bending = pose.visible && Math.abs(number(itemPose.bend)) > 0.001;
+        itemState.node.firstElementChild.style.visibility = bending ? "hidden" : "visible";
+        itemState.bendLayer.style.opacity = bending ? "1" : "0";
+        if (bending) {
+          TabletopMotion.strips(itemPose.bend, itemState.width, itemState.bendStrips.length).forEach((stripPose, index) => {
+            itemState.bendStrips[index].style.transform = `perspective(1400px) translateZ(${stripPose.z.toFixed(3)}px) rotateY(${stripPose.rotateY.toFixed(4)}deg)`;
+          });
+        }
       }
     }
 
@@ -484,11 +542,10 @@
       for (const action of this.storyboard.actions || []) {
         if (action.type !== "highlight") continue;
         const progress = easeOutCubic(clamp((t - number(action.enter_at)) / Math.max(0.001, number(action.duration, 0.35))));
-        const target = document.querySelector(`[data-hl="${safeId(action.target_id)}"]`);
-        if (target) {
+        document.querySelectorAll(`[data-hl="${safeId(action.target_id)}"]`).forEach((target) => {
           target.style.setProperty("--highlight-progress", String(progress));
           target.style.setProperty("--highlight-color", action.color || "rgba(225,29,46,.38)");
-        }
+        });
       }
     }
 
@@ -497,51 +554,13 @@
       const width = number(this.storyboard.meta?.width, 1920);
       const height = number(this.storyboard.meta?.height, 1080);
       world.style.transform = `translate3d(${width / 2}px,${height / 2}px,0) scale(${camera.zoom}) rotateZ(${camera.rotateZ}deg) translate3d(${-camera.x}px,${-camera.y}px,0)`;
-      for (const [id, itemState] of this.itemNodes) {
-        this.updateDrop(itemState, this.shadowNodes.get(id), t);
+      for (const itemState of this.itemNodes.values()) {
+        this.updateMotion(itemState, t);
         this.updateCursor(itemState, t);
       }
       this.updateUnderlays(t);
       this.updateHighlights(t);
     }
-  }
-
-  function easeOutQuart(p) {
-    return 1 - Math.pow(1 - clamp(p), 4);
-  }
-
-  function itemPoseAt(item, t) {
-    const base = {
-      x: number(item.x),
-      y: number(item.y),
-      rotateZ: number(item.rest_rotate),
-      scale: 1
-    };
-    const keys = item.motion || [];
-    if (!keys.length) return base;
-    const poseFrom = (key) => ({
-      x: number(key.x, base.x),
-      y: number(key.y, base.y),
-      rotateZ: number(key.rotateZ, base.rotateZ),
-      scale: number(key.scale, 1)
-    });
-    if (t <= number(keys[0].t)) return poseFrom(keys[0]);
-    if (t >= number(keys[keys.length - 1].t)) return poseFrom(keys[keys.length - 1]);
-    for (let index = 0; index < keys.length - 1; index++) {
-      const a = keys[index];
-      const b = keys[index + 1];
-      if (t > number(b.t)) continue;
-      const progress = easeOutCubic((t - number(a.t)) / Math.max(1e-9, number(b.t) - number(a.t)));
-      const from = poseFrom(a);
-      const to = poseFrom(b);
-      return {
-        x: lerp(from.x, to.x, progress),
-        y: lerp(from.y, to.y, progress),
-        rotateZ: lerp(from.rotateZ, to.rotateZ, progress),
-        scale: lerp(from.scale, to.scale, progress)
-      };
-    }
-    return base;
   }
 
   let currentRenderer = null;
@@ -557,6 +576,7 @@
     currentFps = number(data.meta?.fps, 60);
     currentDuration = number(data.meta?.duration, 10);
     currentRenderer = new TabletopRenderer(data, storyUrl);
+    await Promise.all(Array.from(itemLayer.querySelectorAll("img"), (image) => image.decode().catch(() => undefined)));
     const scrubber = document.querySelector("#time-scrubber");
     scrubber.max = String(currentDuration);
     window.__tabletopxReady = true;

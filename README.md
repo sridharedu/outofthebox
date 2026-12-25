@@ -1,6 +1,6 @@
 # Out of the X Box
 
-This repository contains the Out of the X Box channel brand kit and the reusable TabletopX video engine. Source assets and inputs belong in the repository so the project can be opened on another machine or in a cloud workspace. Generated renders, QA frames, test reports, temporary files, and segment caches are ignored.
+This repository contains the Out of the X Box channel brand kit and the reusable TabletopX video engine. The engine includes storyboard-driven paper entrances, contact shadows, landing-timed foley, and resumable segmented renders. Source assets and inputs belong in the repository so the project can be opened on another machine or in a cloud workspace. Generated renders, QA frames, test reports, temporary files, and segment caches are ignored.
 
 ## Repository contents
 
@@ -12,17 +12,18 @@ Keep episode inputs under `tabletopx-engine/episodes/<episode>/assets/`. The ign
 
 ## Run TabletopX on Windows
 
-Install Python 3.12+, FFmpeg with `ffmpeg`, `ffprobe`, and `libx264` on PATH, then run from this repository root:
+Install Python 3.12+ and FFmpeg with `ffmpeg`, `ffprobe`, and `libx264` on PATH, then enter the engine project before running its relative storyboard paths:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r .\out-of-the-x-box-youtube-kit\tabletopx-engine\requirements.txt
+Set-Location .\out-of-the-x-box-youtube-kit\tabletopx-engine
+python -m pip install -r .\requirements.txt
 python -m playwright install chromium
-python .\out-of-the-x-box-youtube-kit\tabletopx-engine\engine\render.py --storyboard episodes\ep01_opening_preview\storyboard.json --out episodes\ep01_opening_preview\output\preview.mp4
+python .\engine\render.py --storyboard .\episodes\ep01_opening_preview\storyboard.json --out .\episodes\ep01_opening_preview\output\preview.mp4
 ```
 
-The renderer resolves relative storyboard and output paths from `tabletopx-engine`, uses local textures and foley from that project, and needs no source files outside the repository. The bundled font files are optional; system fallback fonts work when they are absent. The TabletopX README and performance guide contain render controls and machine-specific limits.
+The renderer uses local textures and foley from the project and needs no source files outside the repository. The bundled font files are optional; system fallback fonts work when they are absent. The TabletopX README and performance guide contain render controls and machine-specific limits.
 
 ## Commit policy
 

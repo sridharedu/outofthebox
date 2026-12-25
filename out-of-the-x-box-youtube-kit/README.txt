@@ -35,3 +35,8 @@ Folder Guide
   - thumbnail-template-1920x1080.png     Full HD working template
   - end-screen-background (1080p & 1440p) Drop into the last 10-20s of your videos and align YouTube's
                                           two 16:9 video cards and circular subscribe element to the crimson frames.
+
+Motion Notes (TabletopX)
+- Paper pieces are thrown or placed onto the table with a separate shadow that meets them on landing.
+- Coins and tokens arc and flip; other pieces can slide, move or ride a conveyor.
+- Sounds play on the landing frame. Details are in the engine specification, section 6.

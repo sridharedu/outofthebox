@@ -25,8 +25,8 @@
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--table-base); }
 .filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 #viewport { position: relative; width: 1920px; height: 1080px; overflow: hidden; perspective: 1400px; perspective-origin: 50% 50%; background: var(--table-base); }
-#world { position: absolute; left: 0; top: 0; width: 8000px; height: 4000px; transform-origin: 0 0; transform-style: preserve-3d; will-change: transform; }
-.world-layer { position: absolute; inset: 0; width: 8000px; height: 4000px; transform-style: preserve-3d; }
+#world { position: absolute; left: 0; top: 0; width: 8000px; height: 4000px; transform-origin: 0 0; will-change: transform; }
+.world-layer { position: absolute; inset: 0; width: 8000px; height: 4000px; }
 #layer-table {
   overflow: hidden;
   background-color: var(--table-base);
@@ -45,9 +45,15 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .ghost-x-b { left: 6900px; top: 3100px; font-size: 440px; transform: rotate(18deg); }
 #layer-underlays { overflow: visible; pointer-events: none; }
 #layer-underlays path, #layer-underlays circle { vector-effect: non-scaling-stroke; }
-#layer-shadows, #layer-items { pointer-events: none; }
-.item-shadow { position: absolute; background: transparent; border-radius: 10px; box-shadow: 0 12px 18px rgba(3,9,13,.24); transform-origin: center; will-change: transform, filter, opacity; }
-.item { position: absolute; transform-origin: center; transform-style: preserve-3d; will-change: transform, opacity; pointer-events: none; }
+#layer-items { pointer-events: none; }
+.item-pair { position: absolute; overflow: visible; pointer-events: none; }
+.item-shadow { position: absolute; inset: 0; overflow: visible; transform-origin: center; will-change: transform, filter, opacity; pointer-events: none; }
+.shadow-shape { width: 100%; height: 100%; filter: brightness(0); pointer-events: none; }
+.item { position: absolute; transform-origin: center; will-change: transform, opacity; pointer-events: none; }
+.item-has-bend { transform-style: preserve-3d; }
+.bend-strips { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform-style: preserve-3d; }
+.bend-strip { position: absolute; top: 0; height: 100%; overflow: hidden; transform-origin: center center; }
+.bend-strip-content { position: absolute; top: 0; margin: 0; }
 .paper-card {
   position: relative; width: 100%; height: 100%; min-height: 250px; padding: 48px 54px 52px;
   background-image: linear-gradient(135deg, rgba(255,255,255,.19), transparent 38%, rgba(69,54,32,.035));
