@@ -1,0 +1,505 @@
+{
+  "meta": {
+    "title": "EP02 Reference Showcase — The Missing Millions",
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "world_width": 8000,
+    "world_height": 4000,
+    "watermark": "ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx"
+  },
+  "theme": {
+    "name": "out_of_the_x_box_tabletop",
+    "table_base": "#172C3A",
+    "table_spotlight": "#38586D",
+    "grid_line": "rgba(220,234,241,0.11)",
+    "paper_light": "#F1EEE5",
+    "paper_dark": "#17222A",
+    "accent_crimson": "#D82937",
+    "accent_glow": "rgba(216,41,55,0.32)",
+    "accent_amber": "#D9A936",
+    "ink_dark": "#151A1C",
+    "ink_light": "#F4F1EA",
+    "silver_ghost": "rgba(225,236,240,0.05)"
+  },
+  "chapters": [
+    {
+      "id": "ch01_setup",
+      "title": "01. Setup & Price Tags",
+      "subtitle": "Headline, angled tags, flip calendar, odometer counter",
+      "duration": 8.0,
+      "worldOrigin": { "x": 1200, "y": 1000 },
+      "bridge": "whoosh",
+      "camera": [
+        { "t": 0.0, "x": 0, "y": 0, "zoom": 0.94, "rotateZ": 0.0 },
+        { "t": 4.2, "x": 60, "y": 40, "zoom": 0.98, "rotateZ": 0.25 },
+        { "t": 7.6, "x": 100, "y": 70, "zoom": 0.90, "rotateZ": 0.0 }
+      ],
+      "underlays": [
+        {
+          "id": "arrow_cost",
+          "type": "arrow",
+          "d": "M -320 20 C -140 160, 120 170, 320 60",
+          "color": "#D9A936",
+          "stroke_width": 8,
+          "enter_at": 2.4,
+          "duration": 0.7,
+          "exit_at": 7.6
+        }
+      ],
+      "items": [
+        {
+          "id": "desk_mug",
+          "type": "sticker",
+          "preset": "coffee_mug",
+          "x": -740,
+          "y": -320,
+          "width": 250,
+          "height": 220,
+          "rest_rotate": 8,
+          "enter_at": 0.0,
+          "enter": { "style": "place" },
+          "exit_at": 7.5,
+          "sfx": "card_thud"
+        },
+        {
+          "id": "desk_key",
+          "type": "sticker",
+          "preset": "key_fob",
+          "x": 760,
+          "y": -300,
+          "width": 240,
+          "height": 170,
+          "rest_rotate": -12,
+          "enter_at": 0.12,
+          "enter": { "style": "slide" },
+          "exit_at": 7.5,
+          "sfx": "card_thud"
+        },
+        {
+          "id": "ch1_headline",
+          "type": "torn_paper",
+          "variant": "light",
+          "x": -120,
+          "y": -230,
+          "width": 760,
+          "height": 220,
+          "label": "THE ENTRY TRADE",
+          "headline": "IT LOOKED CHEAP.",
+          "rest_rotate": -1.5,
+          "enter_at": 0.25,
+          "enter": { "style": "slam" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "ch1_calendar",
+          "type": "calendar",
+          "x": 450,
+          "y": -175,
+          "width": 240,
+          "height": 270,
+          "month": "NOVEMBER",
+          "to_month": "DECEMBER",
+          "day": "17",
+          "to_day": "14",
+          "year": "2026",
+          "flip_at": 2.1,
+          "flip_duration": 0.5,
+          "rest_rotate": 3.2,
+          "enter_at": 0.65,
+          "enter": { "style": "place" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "tag_paid",
+          "type": "price_tag",
+          "variant": "crimson",
+          "x": -480,
+          "y": 140,
+          "width": 340,
+          "height": 165,
+          "label": "PAID",
+          "value": "$2,657",
+          "sublabel": "OCT 29 SPOT",
+          "rest_rotate": -5,
+          "enter_at": 1.35,
+          "enter": { "style": "throw" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "tag_market",
+          "type": "price_tag",
+          "variant": "light",
+          "x": -100,
+          "y": 165,
+          "width": 340,
+          "height": 165,
+          "label": "MARKET",
+          "value": "$2,284",
+          "sublabel": "30D LATER",
+          "rest_rotate": 2.2,
+          "enter_at": 1.95,
+          "enter": { "style": "throw" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "tag_floor",
+          "type": "price_tag",
+          "variant": "amber",
+          "x": 280,
+          "y": 145,
+          "width": 340,
+          "height": 165,
+          "label": "SOLD AT",
+          "value": "$1,443",
+          "sublabel": "FORCED EXIT",
+          "rest_rotate": -3.5,
+          "enter_at": 2.55,
+          "enter": { "style": "throw" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "ch1_counter",
+          "type": "counter",
+          "variant": "dark",
+          "x": 110,
+          "y": 385,
+          "width": 560,
+          "height": 195,
+          "label": "POSITION VALUE",
+          "prefix": "$",
+          "decimals": 0,
+          "caption": "Live mark-to-market drawdown",
+          "keys": [
+            { "t": 3.0, "value": 100000 },
+            { "t": 4.7, "value": 78130 },
+            { "t": 6.4, "value": 54000 }
+          ],
+          "rest_rotate": -0.8,
+          "enter_at": 2.9,
+          "enter": { "style": "place" },
+          "exit_at": 7.5,
+          "sfx": "card_thud"
+        }
+      ],
+      "coin_piles": [
+        {
+          "id": "ch1_coins",
+          "x": -480,
+          "y": 370,
+          "count": 5,
+          "radius": 95,
+          "stagger": 0.08,
+          "enter_at": 3.4,
+          "exit_at": 7.5,
+          "sfx": "coin_clink",
+          "item": { "preset": "eth_coin", "width": 96, "height": 96 }
+        }
+      ]
+    },
+    {
+      "id": "ch02_chart",
+      "title": "02. Live Chart & Clipping",
+      "subtitle": "Progressive candlesticks, red circle, marker highlight",
+      "duration": 8.0,
+      "worldOrigin": { "x": 3400, "y": 1000 },
+      "bridge": "whoosh",
+      "camera": [
+        { "t": 0.0, "x": 0, "y": 0, "zoom": 0.96, "rotateZ": -0.25, "sfx": "soft_whoosh" },
+        { "t": 4.0, "x": 120, "y": 40, "zoom": 1.02, "rotateZ": 0.15 },
+        { "t": 7.6, "x": 120, "y": 40, "zoom": 0.94, "rotateZ": 0.0 }
+      ],
+      "items": [
+        {
+          "id": "ch2_candles",
+          "type": "candlestick_chart",
+          "x": -120,
+          "y": -20,
+          "width": 920,
+          "height": 540,
+          "title": "ETHER // DAILY",
+          "subtitle": "SPOT PRICE · 28 SESSIONS",
+          "reveal_start": 0.55,
+          "reveal_end": 4.6,
+          "rest_rotate": -1.1,
+          "enter_at": 0.15,
+          "enter": { "style": "place" },
+          "exit_at": 7.5,
+          "sfx": "card_thud",
+          "circles": [
+            { "index": 16, "rx": 46, "ry": 64, "enter_at": 3.4, "duration": 0.5, "color": "#D82937" }
+          ],
+          "badges": [
+            { "text": "BOUGHT", "variant": "amber", "x_pct": 24, "y_pct": 26, "enter_at": 1.9, "rotate": -4 },
+            { "text": "SOLD", "variant": "crimson", "x_pct": 66, "y_pct": 68, "enter_at": 4.1, "rotate": 3 }
+          ]
+        },
+        {
+          "id": "ch2_clip",
+          "type": "clipping",
+          "x": 500,
+          "y": 230,
+          "width": 660,
+          "height": 250,
+          "source": "DESK MEMO // DEC 2026",
+          "html": "Liquidation swept <span data-hl='ch2_hl'>46% BELOW ENTRY</span> in one session.",
+          "rest_rotate": 1.9,
+          "enter_at": 2.9,
+          "enter": { "style": "throw" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "ch2_tag_gain",
+          "type": "price_tag",
+          "variant": "green",
+          "x": 540,
+          "y": -205,
+          "width": 360,
+          "height": 155,
+          "label": "KEPT RESERVE",
+          "value": "$6.1M",
+          "sublabel": "UNTOUCHED",
+          "rest_rotate": 3.8,
+          "enter_at": 4.8,
+          "enter": { "style": "pop" },
+          "exit_at": 7.5,
+          "sfx": "paper_slap"
+        }
+      ],
+      "actions": [
+        {
+          "type": "highlight",
+          "target_id": "ch2_hl",
+          "color": "rgba(217,169,54,0.58)",
+          "enter_at": 3.7,
+          "duration": 0.45,
+          "sfx": "marker_swipe"
+        }
+      ]
+    },
+    {
+      "id": "ch03_mechanics",
+      "title": "03. Timing, Switch & Wallets",
+      "subtitle": "Stopwatch sweep, rocker toggle, jumping token transfers",
+      "duration": 7.0,
+      "worldOrigin": { "x": 5500, "y": 1000 },
+      "bridge": "whoosh",
+      "camera": [
+        { "t": 0.0, "x": 0, "y": 0, "zoom": 0.96, "rotateZ": 0.2, "sfx": "soft_whoosh" },
+        { "t": 6.6, "x": 0, "y": 20, "zoom": 0.99, "rotateZ": -0.1 }
+      ],
+      "underlays": [
+        {
+          "id": "pulse_wallets",
+          "type": "rings",
+          "x": 0,
+          "y": 190,
+          "max_radius": 380,
+          "count": 3,
+          "color": "#D9A936",
+          "enter_at": 2.4,
+          "duration": 2.2,
+          "exit_at": 6.8
+        }
+      ],
+      "items": [
+        {
+          "id": "ch3_headline",
+          "type": "torn_paper",
+          "variant": "amber",
+          "x": 0,
+          "y": -290,
+          "width": 760,
+          "height": 170,
+          "headline": "WHO PULLED THE TRIGGER?",
+          "rest_rotate": -1.2,
+          "enter_at": 0.15,
+          "enter": { "style": "slam" },
+          "exit_at": 6.6,
+          "sfx": "paper_slap"
+        },
+        {
+          "id": "ch3_stopwatch",
+          "type": "stopwatch",
+          "x": -440,
+          "y": 20,
+          "width": 300,
+          "height": 330,
+          "label": "WINDOW",
+          "start_at": 0.9,
+          "end_at": 5.8,
+          "max_seconds": 12,
+          "max_angle": 270,
+          "rest_rotate": -2.4,
+          "enter_at": 0.45,
+          "enter": { "style": "place" },
+          "exit_at": 6.6,
+          "sfx": "card_thud"
+        },
+        {
+          "id": "ch3_switch",
+          "type": "switch",
+          "x": 450,
+          "y": 20,
+          "width": 250,
+          "height": 320,
+          "label": "ME",
+          "off_label": "WAIT",
+          "on_label": "SEND",
+          "toggle_at": 2.35,
+          "rest_rotate": 2.2,
+          "enter_at": 0.65,
+          "enter": { "style": "place" },
+          "exit_at": 6.6,
+          "sfx": "switch_click"
+        },
+        {
+          "id": "wallet_hot",
+          "type": "wallet_slot",
+          "x": -220,
+          "y": 230,
+          "width": 310,
+          "height": 185,
+          "label": "HOT WALLET",
+          "prefix": "$",
+          "decimals": 0,
+          "keys": [
+            { "t": 2.4, "value": 42000 },
+            { "t": 4.2, "value": 12000 }
+          ],
+          "enter_at": 0.9,
+          "enter": { "style": "pop" },
+          "exit_at": 6.6
+        },
+        {
+          "id": "wallet_vault",
+          "type": "wallet_slot",
+          "x": 220,
+          "y": 230,
+          "width": 310,
+          "height": 185,
+          "label": "COLD VAULT",
+          "prefix": "$",
+          "decimals": 0,
+          "keys": [
+            { "t": 2.4, "value": 18000 },
+            { "t": 4.2, "value": 48000 }
+          ],
+          "enter_at": 1.05,
+          "enter": { "style": "pop" },
+          "exit_at": 6.6
+        }
+      ],
+      "transfers": [
+        { "id": "tr_1", "preset": "eth_coin", "size": 86, "at": 2.55, "duration": 0.62, "from_x": -220, "from_y": 210, "to_x": 220, "to_y": 210, "arc_height": 175, "sfx": "coin_clink" },
+        { "id": "tr_2", "preset": "usdt_coin", "size": 82, "at": 3.05, "duration": 0.62, "from_x": -220, "from_y": 210, "to_x": 220, "to_y": 210, "arc_height": 195, "sfx": "coin_clink" },
+        { "id": "tr_3", "preset": "btc_coin", "size": 84, "at": 3.55, "duration": 0.62, "from_x": -220, "from_y": 210, "to_x": 220, "to_y": 210, "arc_height": 160, "sfx": "coin_clink" }
+      ]
+    },
+    {
+      "id": "ch04_conveyor",
+      "title": "04. Carousel Loop",
+      "subtitle": "Moving rubber slats, riding luggage, center slam strip",
+      "duration": 7.0,
+      "worldOrigin": { "x": 3400, "y": 2500 },
+      "bridge": "whoosh",
+      "camera": [
+        { "t": 0.0, "x": 0, "y": 0, "zoom": 1.02, "rotateZ": 0.0, "sfx": "soft_whoosh" },
+        { "t": 3.5, "x": 0, "y": 0, "zoom": 1.06, "rotateZ": -0.2 },
+        { "t": 6.6, "x": 0, "y": 0, "zoom": 0.96, "rotateZ": 0.0 }
+      ],
+      "items": [
+        {
+          "id": "ch4_belt",
+          "type": "conveyor_belt",
+          "x": 0,
+          "y": 0,
+          "width": 1360,
+          "height": 640,
+          "straight": 680,
+          "radius": 200,
+          "belt_width": 106,
+          "speed": 210,
+          "enter_at": 0.05,
+          "enter": { "style": "place" },
+          "exit_at": 6.65,
+          "sfx": "card_thud",
+          "center_strip": {
+            "label": "WHO CLAIMED IT?",
+            "headline": "NOBODY YET.",
+            "variant": "crimson",
+            "enter_at": 2.4,
+            "exit_at": 6.5,
+            "rotate": -1.8
+          },
+          "riders": [
+            { "preset": "suitcase", "label": "OCT 29", "accent": "#D9A936", "size": 146 },
+            { "type": "tag", "label": "THE BOTS", "variant": "light" },
+            { "preset": "eth_coin", "size": 86 },
+            { "preset": "suitcase", "label": "LOT 04", "accent": "#D82937", "size": 146 },
+            { "type": "tag", "label": "THE POOL", "variant": "amber" },
+            { "preset": "usdt_coin", "size": 86 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch05_cutaways",
+      "title": "05. B-Roll Cutaways & Finale",
+      "subtitle": "Full-bleed real-world imagery dissolving back to the tabletop",
+      "duration": 6.0,
+      "worldOrigin": { "x": 3400, "y": 2500 },
+      "bridge": "dissolve",
+      "camera": [
+        { "t": 0.0, "x": 0, "y": 0, "zoom": 0.92, "rotateZ": 0.0 },
+        { "t": 5.9, "x": 0, "y": -60, "zoom": 0.72, "rotateZ": 0.0, "sfx": "soft_whoosh" }
+      ],
+      "cutaways": [
+        {
+          "id": "cw_carousel",
+          "src": "assets/broll_baggage_carousel.jpg",
+          "media_type": "image",
+          "start_at": 0.25,
+          "end_at": 2.65,
+          "transition": 0.35,
+          "kicker": "REAL-WORLD ANALOGY",
+          "caption": "Liquidity keeps circling until someone grabs the handle."
+        },
+        {
+          "id": "cw_desk",
+          "src": "assets/broll_trading_desk.jpg",
+          "media_type": "image",
+          "start_at": 2.85,
+          "end_at": 4.45,
+          "transition": 0.3,
+          "kicker": "AFTER HOURS",
+          "caption": "Every beat stays pinned to a single timeline."
+        }
+      ],
+      "items": [
+        {
+          "id": "ch5_verdict",
+          "type": "torn_paper",
+          "variant": "light",
+          "x": 0,
+          "y": 0,
+          "width": 860,
+          "height": 260,
+          "label": "TABLETOPX ENGINE",
+          "headline": "BUILT FOR 10 MINUTES.",
+          "subline": "Modular chapters · Active-window culling · Deterministic 60fps",
+          "rest_rotate": -1.2,
+          "enter_at": 4.35,
+          "enter": { "style": "slam" },
+          "sfx": "paper_slap"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "tabletopx-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Out of the X Box TabletopX deterministic 2.5D tabletop renderer (Node.js server).",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/motion.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/audio.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/components.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/renderer.js && node --check public/studio.js",
+    "lint": "node --check server.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/motion.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/audio.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/components.js && node --check out-of-the-x-box-youtube-kit/tabletopx-engine/engine/renderer.js && node --check public/studio.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

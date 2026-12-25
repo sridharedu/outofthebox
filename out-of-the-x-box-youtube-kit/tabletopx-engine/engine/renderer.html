@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>TabletopX Renderer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <svg class="filter-defs" aria-hidden="true" focusable="false">
     <filter id="tableNoise" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="17"></feTurbulence>
-    </filter>
-    <filter id="paperNoise" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="2" seed="31"></feTurbulence>
     </filter>
     <filter id="stickerOutline" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
       <feMorphology in="SourceAlpha" operator="dilate" radius="8" result="expanded"></feMorphology>
@@ -34,18 +34,22 @@
       </div>
       <svg id="layer-underlays" class="world-layer" viewBox="0 0 8000 4000" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div id="layer-items" class="world-layer"></div>
+      <div id="layer-transfers" class="world-layer"></div>
     </div>
-    <div id="hud" aria-hidden="true"><span id="watermark"></span><span class="brand-web"></span></div>
+    <div class="desk-horizon-stripe" aria-hidden="true"></div>
+    <div id="layer-cutaways" aria-hidden="true"></div>
+    <div id="hud" aria-hidden="true"><span id="watermark"></span></div>
   </main>
 
   <nav id="live-controls" aria-label="Live preview controls">
     <button id="play-toggle" type="button">Play</button>
-    <button id="reload-storyboard" type="button">Reload storyboard</button>
-    <label>Time <input id="time-scrubber" type="range" min="0" max="10" step="0.016667" value="0"></label>
+    <button id="reload-storyboard" type="button">Reload</button>
+    <label>Time <input id="time-scrubber" type="range" min="0" max="36" step="0.016667" value="0"></label>
     <output id="time-label">0.00 s</output>
-    <span class="live-status">Pure-time preview · no render clock</span>
+    <span class="live-status">Pure-time preview</span>
   </nav>
   <script src="motion.js"></script>
+  <script src="components.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabletopX Studio</title>
+  <meta name="description" content="Modular 2.5D tabletop documentary animation studio built for 10-minute 1080p60 episodes.">
+  <meta property="og:title" content="TabletopX Studio">
+  <meta property="og:description" content="Modular 2.5D tabletop documentary animation studio built for 10-minute 1080p60 episodes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/engine/styles.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#stage">TabletopX Studio</a>
+    <nav class="nav-tabs" aria-label="Workspace views">
+      <button type="button" class="nav-tab active" data-view="stage">Stage</button>
+      <button type="button" class="nav-tab" data-view="chapters">Chapters</button>
+      <button type="button" class="nav-tab" data-view="assets">Assets</button>
+      <button type="button" class="nav-tab" data-view="export">Export</button>
+    </nav>
+    <div class="topbar-action">
+      <button type="button" id="btn-top-export" class="btn-primary">Export Draft</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- STAGE VIEW -->
+    <section id="view-stage" class="view active" aria-label="Stage preview and inspector">
+      <div class="stage-column">
+        <div class="stage-shell" id="stage-shell">
+          <div class="stage-frame-wrap" id="stage-frame-wrap" title="Click stage to Play / Pause">
+            <svg class="filter-defs" aria-hidden="true" focusable="false">
+              <filter id="tableNoise" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="17"></feTurbulence>
+              </filter>
+              <filter id="stickerOutline" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+                <feMorphology in="SourceAlpha" operator="dilate" radius="8" result="expanded"></feMorphology>
+                <feFlood flood-color="#F4F1EA" result="matte"></feFlood>
+                <feComposite in="matte" in2="expanded" operator="in" result="outline"></feComposite>
+                <feMerge><feMergeNode in="outline"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+              </filter>
+            </svg>
+            <div id="viewport" aria-label="TabletopX live stage">
+              <div id="world">
+                <div id="layer-table" class="world-layer">
+                  <div class="table-vignette"></div>
+                  <div class="table-texture"></div>
+                  <div class="table-grain"></div>
+                  <div class="ghost-x ghost-x-a">𝑥</div>
+                  <div class="ghost-x ghost-x-b">𝑥</div>
+                </div>
+                <svg id="layer-underlays" class="world-layer" viewBox="0 0 8000 4000" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <div id="layer-items" class="world-layer"></div>
+                <div id="layer-transfers" class="world-layer"></div>
+              </div>
+              <div class="desk-horizon-stripe" aria-hidden="true"></div>
+              <div id="layer-cutaways" aria-hidden="true"></div>
+              <div id="hud" aria-hidden="true"><span id="watermark"></span></div>
+            </div>
+            <div id="stage-status" class="stage-status-overlay">Loading episode…</div>
+            <div id="safe-frame-overlay" class="safe-frame-overlay hidden" aria-hidden="true">
+              <div class="safe-action"></div>
+              <div class="safe-title"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-bar" aria-label="Playback and audio controls">
+          <div class="transport-group">
+            <button type="button" id="btn-step-back" class="btn-icon" title="Previous frame (Left Arrow)">-1f</button>
+            <button type="button" id="btn-play" class="btn-play">Play</button>
+            <button type="button" id="btn-step-fwd" class="btn-icon" title="Next frame (Right Arrow)">+1f</button>
+          </div>
+          <div class="scrubber-group">
+            <input type="range" id="studio-scrubber" min="0" max="36" step="0.016667" value="0" aria-label="Timeline scrubber">
+            <div class="time-readout tabular-nums">
+              <span id="readout-time">00:00.00</span>
+              <span class="sep">/</span>
+              <span id="readout-duration">00:36.00</span>
+              <span class="sep">·</span>
+              <span id="readout-frame">f0000</span>
+            </div>
+          </div>
+          <div class="transport-options">
+            <select id="select-speed" aria-label="Playback speed" class="select-compact">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+            <button type="button" id="btn-safe-frame" class="btn-ghost" title="Toggle broadcast safe area">Safe</button>
+            <button type="button" id="btn-drift" class="btn-ghost active" title="Toggle subtle camera drift">Drift</button>
+            <button type="button" id="btn-mute" class="btn-ghost" title="Toggle audio mute">Audio On</button>
+            <button type="button" id="btn-toggle-inspector" class="btn-ghost active">Inspector</button>
+          </div>
+        </div>
+
+        <div class="chapter-strip-wrap">
+          <div class="chapter-strip" id="chapter-strip" aria-label="Episode chapters"></div>
+          <div class="strip-footer">
+            <div class="audio-inline">
+              <label class="inline-range">Foley
+                <input type="range" id="gain-foley" min="0" max="1" step="0.05" value="0.48">
+              </label>
+              <label class="btn-link">
+                <input type="file" id="vo-file-input" accept="audio/*" hidden>
+                <span id="vo-file-label">Attach Voiceover</span>
+              </label>
+              <label class="inline-range" id="vo-gain-wrap" hidden>Voice
+                <input type="range" id="gain-vo" min="0" max="1.2" step="0.05" value="0.92">
+              </label>
+            </div>
+            <div class="cull-readout tabular-nums" id="cull-readout">
+              Active 0 · Culled 0 · Bend Pools 0
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector" id="inspector-panel" aria-label="Episode and beat inspector">
+        <div class="inspector-section">
+          <label class="field-label" for="select-episode">Episode</label>
+          <select id="select-episode" class="input-full"></select>
+          <div class="inspector-meta tabular-nums" id="episode-meta-line">Loading episode…</div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="section-row">
+            <h2 class="section-title">Chapter Beats</h2>
+            <button type="button" id="btn-add-beat" class="btn-small">Add Beat</button>
+          </div>
+          <div class="beat-list" id="beat-list"></div>
+        </div>
+
+        <div class="inspector-section inspector-editor" id="beat-editor">
+          <h2 class="section-title">Selected Item</h2>
+          <div id="beat-editor-body" class="empty-note">Select a beat above to inspect and edit its timing, copy, or visual style.</div>
+        </div>
+
+        <div class="inspector-actions">
+          <button type="button" id="btn-save-episode" class="btn-primary btn-full">Save Changes</button>
+          <span class="save-status" id="save-status"></span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CHAPTERS VIEW -->
+    <section id="view-chapters" class="view" aria-label="Modular chapter manager">
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Modular Chapters</h1>
+            <p class="page-desc">Break 10-minute episodes into independent 30–90 second chapters so edits only invalidate one segment at a time.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="btn-new-chapter" class="btn-primary">Add Chapter</button>
+          </div>
+        </div>
+
+        <div class="summary-strip tabular-nums" id="chapters-summary"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Chapter</th>
+                <th>Window</th>
+                <th>Duration</th>
+                <th>World Origin</th>
+                <th>Beats</th>
+                <th class="col-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="chapters-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSETS VIEW -->
+    <section id="view-assets" class="view" aria-label="Local asset and foley library">
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Assets & Foley Library</h1>
+            <p class="page-desc">Local textures, offline B-roll cutaway photography, procedural sound effects, and reusable tabletop prop presets.</p>
+          </div>
+        </div>
+
+        <div class="asset-section">
+          <h2 class="section-title">Foley Sound Effects</h2>
+          <div class="sfx-grid" id="assets-sfx-grid"></div>
+        </div>
+
+        <div class="asset-section">
+          <h2 class="section-title">B-Roll Cutaway Media</h2>
+          <div class="media-grid" id="assets-media-grid"></div>
+        </div>
+
+        <div class="asset-section">
+          <h2 class="section-title">Tabletop Surfaces & Prop Presets</h2>
+          <div class="preset-grid" id="assets-presets-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPORT VIEW -->
+    <section id="view-export" class="view" aria-label="Draft capture and 10-minute segment export planner">
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Export & 10-Minute Render Planner</h1>
+            <p class="page-desc">Record a quick draft clip in-browser, inspect SHA-256 segment cache invalidation, and export a parallel render manifest for HQ 1080p60 delivery.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="btn-download-episode" class="btn-ghost">Download Episode JSON</button>
+            <button type="button" id="btn-download-manifest" class="btn-primary">Download Render Manifest</button>
+          </div>
+        </div>
+
+        <div class="export-grid">
+          <div class="export-panel">
+            <h2 class="section-title">Quick Draft Preview Capture</h2>
+            <p class="panel-note">Generates an instant animated preview card sequence or captures your selected screen region to WebM for rapid stakeholder review before committing to a full 1080p60 render.</p>
+            <div class="button-row">
+              <button type="button" id="btn-record-draft" class="btn-primary">Capture Stage Draft (WebM)</button>
+              <span class="save-status" id="draft-status"></span>
+            </div>
+          </div>
+
+          <div class="export-panel">
+            <h2 class="section-title">Parallel Render Capacity</h2>
+            <div class="control-grid">
+              <label class="field-label">Workers
+                <select id="export-workers" class="input-full">
+                  <option value="1">1 worker (8 GB laptop)</option>
+                  <option value="2">2 workers (16 GB)</option>
+                  <option value="4" selected>4 workers (32 GB / Cloud)</option>
+                  <option value="8">8 workers (Cloud batch)</option>
+                </select>
+              </label>
+              <label class="field-label">Segment Length
+                <select id="export-seg-seconds" class="input-full">
+                  <option value="10">10 seconds</option>
+                  <option value="20" selected>20 seconds</option>
+                  <option value="30">30 seconds</option>
+                </select>
+              </label>
+            </div>
+            <div class="estimate-line tabular-nums" id="export-estimate"></div>
+          </div>
+        </div>
+
+        <div class="asset-section">
+          <div class="section-row">
+            <h2 class="section-title">Segment Cache Invalidation Map</h2>
+            <div class="dirty-hint">Toggle a chapter below to preview which segments rebuild</div>
+          </div>
+          <div class="dirty-toggles" id="dirty-chapter-toggles"></div>
+          <div class="segment-grid" id="segment-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>window.__TABLETOPX_MANUAL__ = true;</script>
+  <script src="/engine/audio.js"></script>
+  <script src="/engine/motion.js"></script>
+  <script src="/engine/components.js"></script>
+  <script src="/engine/renderer.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>
