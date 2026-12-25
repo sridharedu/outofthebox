@@ -45,7 +45,7 @@
           <option value="warm_archive">Warm Archive</option>
         </select>
       </label>
-      <span id="catalog-count" class="tx-count">36 plugins</span>
+      <span id="catalog-count" class="tx-mono tx-muted">50 engines · 500 animations</span>
     </div>
   </header>
 
@@ -54,10 +54,30 @@
     <section id="mode-lab" class="tx-mode active" aria-label="Animation Library Lab">
       <aside class="tx-sidebar">
         <div class="tx-search-box">
-          <input id="plugin-search" type="search" class="tx-input" placeholder="Search animations, tags, aliases..." autocomplete="off">
+          <input id="plugin-search" type="search" class="tx-input" placeholder="Search 500 animations, tags, topics..." autocomplete="off">
+          <div class="tx-filter-row">
+            <select id="filter-mood" class="tx-select tx-select-sm" aria-label="Filter by mood">
+              <option value="all">Mood: All</option>
+              <option value="tension">Tension</option>
+              <option value="mystery">Mystery</option>
+              <option value="analytical">Analytical</option>
+              <option value="reveal">Reveal</option>
+              <option value="calm">Calm</option>
+            </select>
+            <select id="filter-beat" class="tx-select tx-select-sm" aria-label="Filter by beat purpose">
+              <option value="all">Beat: All</option>
+              <option value="hook">Hook</option>
+              <option value="proof">Proof</option>
+              <option value="twist">Twist</option>
+              <option value="comparison">Comparison</option>
+              <option value="timeline">Timeline</option>
+              <option value="reveal">Reveal</option>
+              <option value="transition">Transition</option>
+            </select>
+          </div>
         </div>
         <div id="category-list" class="tx-categories" role="tablist" aria-label="Animation categories"></div>
-        <div id="plugin-list" class="tx-plugin-list" role="listbox" aria-label="Plugins"></div>
+        <div id="plugin-list" class="tx-plugin-list" role="listbox" aria-label="Engines"></div>
       </aside>
 
       <div class="tx-center">
@@ -102,6 +122,8 @@
             </div>
           </div>
 
+          <div id="variant-strip" class="tx-variant-strip" aria-label="Preset variants"></div>
+
           <div class="tx-transport">
             <button id="lab-play" type="button" class="tx-btn tx-btn-primary">Play</button>
             <button id="lab-restart" type="button" class="tx-btn">Restart</button>
@@ -114,8 +136,8 @@
 
         <div id="roadmap-panel" class="tx-roadmap-panel" hidden>
           <div class="tx-roadmap-head">
-            <h2>Planned Animation Roadmap</h2>
-            <p id="roadmap-meta">Additional animations ready to implement as drop-in plugins in <code>engine/plugins/</code>.</p>
+            <h2>Additional Concept Ideas</h2>
+            <p id="roadmap-meta">Extra future engine ideas beyond the 50 shipped parametric engines and 500 live presets.</p>
           </div>
           <div id="roadmap-grid" class="tx-roadmap-grid"></div>
         </div>
@@ -123,14 +145,17 @@
 
       <aside class="tx-inspector" aria-label="Plugin inspector">
         <div class="tx-inspector-head">
-          <div id="insp-cat" class="tx-kicker">Editorial &amp; Paper</div>
+          <div id="insp-cat" class="tx-kicker">Editorial &amp; Evidence</div>
           <h2 id="insp-name" class="tx-insp-title">Torn Paper Headline</h2>
           <div id="insp-id" class="tx-mono tx-muted">torn_paper_headline</div>
           <p id="insp-desc" class="tx-insp-desc"></p>
+          <div id="insp-inline-meta" class="tx-inline-meta"></div>
           <dl class="tx-meta-grid">
-            <div><dt>Aliases</dt><dd id="insp-aliases">—</dd></div>
+            <div><dt>Variant</dt><dd id="insp-variant">—</dd></div>
             <div><dt>Default Size</dt><dd id="insp-size">—</dd></div>
             <div><dt>Default SFX</dt><dd id="insp-sfx">—</dd></div>
+            <div><dt>Aliases</dt><dd id="insp-aliases">—</dd></div>
+            <div><dt>Beat Purpose</dt><dd id="insp-beats">—</dd></div>
             <div><dt>Mood Affinity</dt><dd id="insp-moods">—</dd></div>
           </dl>
         </div>

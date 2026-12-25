@@ -143,6 +143,11 @@ const server = http.createServer((req, res) => {
     if (!fs.existsSync(catalogPath)) return sendJson(res, 404, { error: "catalog.json missing" });
     return serveStatic(req, res, catalogPath);
   }
+  if (url.pathname === "/api/catalog-index") {
+    const indexPath = path.join(ENGINE_ROOT, "engine", "plugins", "catalog_index.json");
+    if (!fs.existsSync(indexPath)) return sendJson(res, 404, { error: "catalog_index.json missing" });
+    return serveStatic(req, res, indexPath);
+  }
   if (url.pathname === "/api/health") {
     return sendJson(res, 200, { ok: true, engine: "tabletopx-offline" });
   }

@@ -253,13 +253,20 @@
       }));
       sorted.sort((a, b) => a.landAt - b.landAt || num(a.item.z_index, 10) - num(b.item.z_index, 10) || a.sourceIndex - b.sourceIndex);
       sorted.forEach((entry, stackIndex) => {
-        const plugin = P ? P.get(entry.item.type) : null;
-        const [dw, dh] = plugin && Array.isArray(plugin.defaultSize) ? plugin.defaultSize : [580, 250];
-        const width = num(entry.item.width, dw);
-        const height = num(entry.item.height, dh);
-        this.itemStates.set(entry.item.id, {
-          data: entry.item,
+        const pDef = P && typeof P.resolvePreset === "function" ? P.resolvePreset(entry.item.type) : null;
+        const itemData = pDef
+          ? { ...(pDef.sampleProps || {}), ...entry.item, type: pDef.engine, variant: entry.item.variant || pDef.variant }
+          : entry.item;
+        const plugin = P ? P.get(itemData.type) : null;
+        const [dw, dh] = (pDef && Array.isArray(pDef.defaultSize))
+          ? pDef.defaultSize
+          : (plugin && Array.isArray(plugin.defaultSize) ? plugin.defaultSize : [580, 250]);
+        const width = num(itemData.width, dw);
+        const height = num(itemData.height, dh);
+        this.itemStates.set(itemData.id, {
+          data: itemData,
           plugin,
+          preset: pDef,
           width,
           height,
           stackIndex,
@@ -271,7 +278,7 @@
           pluginState: null,
           bendLayer: null,
           bendStrips: [],
-          bendable: Boolean(plugin ? plugin.bendable : (entry.item.type === "torn_paper" || entry.item.type === "clipping")),
+          bendable: Boolean(plugin ? plugin.bendable : (itemData.type === "torn_paper" || itemData.type === "clipping")),
         });
       });
     }
@@ -293,6 +300,10 @@
       const pluginCls = plugin ? `item-${plugin.id}` : `item-${item.type}`;
       wrapper.className = `item ${pluginCls}${state.bendable ? " item-has-bend" : ""}`;
       wrapper.dataset.itemId = item.id;
+      if (item.chrome) wrapper.dataset.txChrome = String(item.chrome);
+      if (item.accent_color || item.accent) {
+        wrapper.style.setProperty("--tx-accent", String(item.accent_color || item.accent));
+      }
       wrapper.style.width = `${width}px`;
       wrapper.style.height = `${height}px`;
       wrapper.style.left = "0px";

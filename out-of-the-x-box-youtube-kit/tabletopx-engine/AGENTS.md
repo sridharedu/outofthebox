@@ -13,7 +13,9 @@ Every new episode lives in `episodes/<name>/`:
 ## 3-Tier Visual Priority & Fallback Rules
 1. **Priority 1 — User Input First:** Every image, screenshot, document, or video clip placed in `episodes/<name>/input/` or `media/` must be prioritized first and mapped to its matching spoken beat.
 2. **Priority 2 — Optional Online Reference Fetch (Antigravity Only):** When an episode benefits from real-world reference photos, filings, or charts not supplied by the user, Antigravity may fetch them online, save them **locally** inside `episodes/<name>/media/` with source attribution in `media/SOURCES.md`, and reference them via relative paths. The offline renderer itself never calls the network.
-3. **Priority 3 — Full Procedural Fallback:** If no external media exists for a beat, build rich documentary visuals strictly from the **36 self-registering procedural animation plugins** inside `engine/plugins/` (`catalog.json`).
+3. **Priority 3 — Full Procedural Fallback (50 Engines · 500 Presets):** If no external media exists for a beat, build rich documentary visuals strictly from the **50 self-registering parametric engines** and **500 curated omni-topic presets** inside `engine/plugins/`.
+   - **Fast Two-Pass AI Selection:** Scan the compact **`engine/plugins/catalog_index.json`** (`{ id, engine, variant, category, beatPurpose, moodAffinity, tags, oneLineSummary }`) against the episode's SSML narration and mood comments in a single pass first. Then read full `propsSchema` and defaults from `engine/plugins/catalog.json` **only** for the 15–25 animations chosen for that episode.
+   - Balanced across all 7 omni-topic pillars for **ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx**: `data_finance` (70), `digital_social` (70), `editorial_paper` (80), `time_spatial` (70), `systems_metaphors` (80), `hooks_callouts` (70), `user_media` (60).
 
 ## Editorial, Language & Visual Direction Rules
 - **Audio/Text Split:** Telugu voiceover on Track 1; crisp English on-screen card headlines, numbers, and exported English captions (`subtitles.en.srt`).

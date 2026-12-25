@@ -19,18 +19,29 @@ VALID_ENTRIES = {
 VALID_MOODS = {"tension", "mystery", "analytical", "reveal", "calm"}
 
 
-def load_valid_types() -> set[str]:
+def load_catalog_maps() -> tuple[set[str], dict[str, str]]:
     catalog_path = PROJECT_ROOT / "engine" / "plugins" / "catalog.json"
     if not catalog_path.is_file():
         data = build_catalog()
     else:
         data = json.loads(catalog_path.read_text(encoding="utf-8"))
-    return set(data.get("validTypes", []))
+    resolver: dict[str, str] = {}
+    resolver.update(data.get("aliases") or {})
+    resolver.update(data.get("presetToEngine") or {})
+    return set(data.get("validTypes", [])), resolver
 
 
-def validate_items(items: list[dict[str, Any]], base_dir: Path, valid_types: set[str], scope: str, errors: list[str], warnings: list[str]) -> None:
+def validate_items(
+    items: list[dict[str, Any]],
+    base_dir: Path,
+    valid_types: set[str],
+    resolver: dict[str, str],
+    scope: str,
+    errors: list[str],
+    warnings: list[str],
+) -> None:
     seen: set[str] = set()
-    prev_type: str | None = None
+    prev_engine: str | None = None
     prev_entry: str | None = None
 
     for item in items:
@@ -44,18 +55,19 @@ def validate_items(items: list[dict[str, Any]], base_dir: Path, valid_types: set
 
         itype = str(item.get("type", "")).strip()
         if itype not in valid_types:
-            errors.append(f"[{scope}] {item_id}: unsupported plugin type {itype!r}")
+            errors.append(f"[{scope}] {item_id}: unsupported plugin/preset type {itype!r}")
+        resolved_engine = resolver.get(itype, itype)
 
         enter = item.get("enter") or {}
         entry_style = str(enter.get("style") or "z_drop")
         if entry_style not in VALID_ENTRIES:
             errors.append(f"[{scope}] {item_id}: unsupported entry style {entry_style!r}")
 
-        if prev_type and itype == prev_type and itype not in ("sticker", "price_tag", "wallet_slot"):
-            warnings.append(f"[{scope}] {item_id}: repeats plugin {itype!r} on consecutive beat (anti-repetition rule)")
-        if prev_entry and entry_style == prev_entry and itype not in ("sticker", "price_tag", "wallet_slot"):
+        if prev_engine and resolved_engine == prev_engine and resolved_engine not in ("sticker", "die_cut_sticker_frame", "price_tag", "price_tag_drop", "wallet_slot"):
+            warnings.append(f"[{scope}] {item_id}: repeats engine {resolved_engine!r} on consecutive beat (anti-repetition rule)")
+        if prev_entry and entry_style == prev_entry and resolved_engine not in ("sticker", "die_cut_sticker_frame", "price_tag", "price_tag_drop", "wallet_slot"):
             warnings.append(f"[{scope}] {item_id}: repeats entry style {entry_style!r} on consecutive beat")
-        prev_type = itype
+        prev_engine = resolved_engine
         prev_entry = entry_style
 
         if item.get("sfx") and item["sfx"] not in SPECS:
@@ -75,7 +87,7 @@ def validate_items(items: list[dict[str, Any]], base_dir: Path, valid_types: set
 def validate_episode(ep_path: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
-    valid_types = load_valid_types()
+    valid_types, resolver = load_catalog_maps()
     data = json.loads(ep_path.read_text(encoding="utf-8"))
     meta = data.get("meta") or {}
 
@@ -92,7 +104,7 @@ def validate_episode(ep_path: Path) -> tuple[list[str], list[str]]:
             mood = ch.get("mood")
             if mood and mood not in VALID_MOODS:
                 warnings.append(f"[{cid}] mood {mood!r} is outside {sorted(VALID_MOODS)}")
-            validate_items(ch.get("items", []), ep_path.parent, valid_types, cid, errors, warnings)
+            validate_items(ch.get("items", []), ep_path.parent, valid_types, resolver, cid, errors, warnings)
             for cw in ch.get("cutaways", []):
                 src = cw.get("src")
                 if src and not (ep_path.parent / src).resolve().is_file():
@@ -100,7 +112,7 @@ def validate_episode(ep_path: Path) -> tuple[list[str], list[str]]:
     else:
         if float(meta.get("duration", 0)) <= 0:
             errors.append("meta.duration must be positive for flat storyboards")
-        validate_items(data.get("items", []), ep_path.parent, valid_types, "storyboard", errors, warnings)
+        validate_items(data.get("items", []), ep_path.parent, valid_types, resolver, "storyboard", errors, warnings)
 
     # Check fonts & SFX library presence
     fonts_dir = PROJECT_ROOT / "engine" / "fonts"

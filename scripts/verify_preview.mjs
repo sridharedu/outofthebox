@@ -24,7 +24,9 @@ const REQUIRED_FILES = [
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/plugins/registry.js",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/plugins/utils.js",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/plugins/manifest.js",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/plugins/presets_500.js",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/plugins/catalog.json",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/plugins/catalog_index.json",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/themes/out_of_the_x_box.json",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/themes/slate_newsroom.json",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/themes/warm_archive.json",
@@ -35,6 +37,7 @@ const REQUIRED_FILES = [
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/ssml_parser.py",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/prep_media.py",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/new_episode.py",
+  "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/build_presets.py",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/catalog.py",
   "out-of-the-x-box-youtube-kit/tabletopx-engine/engine/foley_synth.py",
 ];
@@ -52,6 +55,7 @@ for (const rel of REQUIRED_FILES) {
 // Verify JSON files parse cleanly
 const jsonPaths = [
   path.join(ENGINE_DIR, "plugins", "catalog.json"),
+  path.join(ENGINE_DIR, "plugins", "catalog_index.json"),
   path.join(ENGINE_DIR, "plugins", "TOP_100_ROADMAP.json"),
   path.join(ENGINE_DIR, "themes", "out_of_the_x_box.json"),
   path.join(ENGINE_DIR, "themes", "slate_newsroom.json"),
@@ -65,6 +69,17 @@ for (const jp of jsonPaths) {
   } catch (err) {
     fail(`Invalid JSON in ${path.relative(ROOT, jp)}: ${err.message}`);
   }
+}
+
+// Verify 50 engines & 500 presets
+try {
+  const cat = JSON.parse(fs.readFileSync(path.join(ENGINE_DIR, "plugins", "catalog.json"), "utf-8"));
+  const idx = JSON.parse(fs.readFileSync(path.join(ENGINE_DIR, "plugins", "catalog_index.json"), "utf-8"));
+  if (cat.pluginCount !== 50) fail(`Expected 50 engines in catalog.json, found ${cat.pluginCount}`);
+  if (cat.presetCount !== 500) fail(`Expected 500 presets in catalog.json, found ${cat.presetCount}`);
+  if (!Array.isArray(idx.items) || idx.items.length !== 500) fail(`Expected 500 items in catalog_index.json, found ${idx.items?.length}`);
+} catch (err) {
+  fail(`Catalog count verification failed: ${err.message}`);
 }
 
 // Verify 16 offline fonts and 11 WAV cues

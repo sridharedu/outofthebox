@@ -14,6 +14,7 @@ COMMANDS = {
     "new-episode": "new_episode.py",
     "parse-ssml": "ssml_parser.py",
     "prep-media": "prep_media.py",
+    "build-presets": "build_presets.py",
     "build-catalog": "catalog.py",
     "synth-sfx": "foley_synth.py",
 }
