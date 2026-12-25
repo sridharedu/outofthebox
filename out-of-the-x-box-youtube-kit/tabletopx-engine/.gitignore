@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.playwright/
+episodes/*/output/
+episodes/*/qa/
+.tabletopx-render.lock
+**/.tabletopx-segments/
+*.partial.mp4
+*.ffmpeg.log
+*.log
+engine/sfx/*.tmp.wav

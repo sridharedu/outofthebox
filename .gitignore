@@ -1,0 +1,52 @@
+# Python bytecode, environments, caches, and reports
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+test-results/
+playwright-report/
+.playwright/
+
+# Generated render folders and TabletopX segment cache
+**/output/
+**/outputs/
+**/qa/
+**/renders/
+**/rendered/
+**/render-output/
+**/exports/
+**/.tabletopx-segments/
+.tabletopx-render.lock
+*.partial.*
+*.ffmpeg.log
+*.log
+*.tmp
+*.part
+
+# Video containers are generated outputs by default. Keep source clips commit-able in assets/.
+*.mp4
+!**/assets/**/*.mp4
+*.m4v
+!**/assets/**/*.m4v
+*.mov
+!**/assets/**/*.mov
+*.mkv
+!**/assets/**/*.mkv
+*.webm
+!**/assets/**/*.webm
+*.avi
+!**/assets/**/*.avi
+
+# Local secrets and operating-system metadata
+.env
+.env.*
+!.env.example
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,1 @@
+Optional local fonts are installed with `python engine/setup_fonts.py`. The script obtains OFL-licensed Inter, Montserrat, and JetBrains Mono files once; the renderer never requests fonts over the network. Before setup, system Arial/Segoe UI/Consolas fallbacks are used.

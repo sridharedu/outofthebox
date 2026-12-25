@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "EP01 Opening Preview - Agentic AI",
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "duration": 10.0,
+    "world_width": 8000,
+    "world_height": 4000,
+    "watermark": "ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx"
+  },
+  "theme": {
+    "name": "out_of_the_x_box_tabletop",
+    "table_base": "#172C3A",
+    "table_spotlight": "#38586D",
+    "grid_line": "rgba(220,234,241,0.105)",
+    "paper_light": "#F1EEE5",
+    "paper_dark": "#17222A",
+    "accent_crimson": "#D82937",
+    "accent_glow": "rgba(216,41,55,0.28)",
+    "accent_amber": "#D9A936",
+    "ink_dark": "#151A1C",
+    "ink_light": "#F1EEE5",
+    "silver_ghost": "rgba(225,236,240,0.045)"
+  },
+  "camera": [
+    { "t": 0.0, "x": 1300, "y": 920, "zoom": 1.05, "rotateZ": 0.0 },
+    { "t": 2.4, "x": 1300, "y": 920, "zoom": 1.05, "rotateZ": 0.0 },
+    { "t": 3.6, "x": 2300, "y": 970, "zoom": 1.02, "rotateZ": 0.3, "sfx": "soft_whoosh" },
+    { "t": 5.5, "x": 2300, "y": 970, "zoom": 1.02, "rotateZ": 0.3 },
+    { "t": 6.75, "x": 3150, "y": 1320, "zoom": 1.02, "rotateZ": -0.25, "sfx": "soft_whoosh" },
+    { "t": 8.1, "x": 3150, "y": 1320, "zoom": 1.02, "rotateZ": -0.25 },
+    { "t": 9.3, "x": 2200, "y": 1150, "zoom": 0.72, "rotateZ": 0.0, "sfx": "soft_whoosh" },
+    { "t": 10.0, "x": 2200, "y": 1150, "zoom": 0.72, "rotateZ": 0.0 }
+  ],
+  "underlays": [
+    {
+      "id": "arrow_shift",
+      "type": "arrow",
+      "d": "M 1750 900 C 1900 850, 2050 880, 2200 940",
+      "color": "#D82937",
+      "stroke_width": 8,
+      "dashed": true,
+      "enter_at": 2.3,
+      "duration": 0.85
+    },
+    {
+      "id": "arrow_twist",
+      "type": "arrow",
+      "d": "M 2650 1010 C 2840 1070, 2940 1200, 3030 1310",
+      "color": "#D9A936",
+      "stroke_width": 8,
+      "dashed": true,
+      "enter_at": 5.35,
+      "duration": 0.8
+    },
+    {
+      "id": "pulse_x",
+      "type": "rings",
+      "x": 3240,
+      "y": 1370,
+      "max_radius": 360,
+      "count": 3,
+      "color": "#D9A936",
+      "enter_at": 8.2,
+      "duration": 1.6
+    }
+  ],
+  "items": [
+    {
+      "id": "prop_cash_note",
+      "type": "sticker",
+      "preset": "cash_note",
+      "x": 650,
+      "y": 540,
+      "width": 360,
+      "height": 220,
+      "rest_rotate": -8,
+      "enter_at": 0,
+      "drop_duration": 0.24,
+      "z_index": 1,
+      "sfx": "paper_slap"
+    },
+    {
+      "id": "prop_coffee_mug",
+      "type": "sticker",
+      "preset": "coffee_mug",
+      "x": 2000,
+      "y": 560,
+      "width": 300,
+      "height": 250,
+      "rest_rotate": 7,
+      "enter_at": 0.08,
+      "drop_duration": 0.22,
+      "z_index": 1,
+      "sfx": "card_thud"
+    },
+    {
+      "id": "card_2023",
+      "type": "torn_paper",
+      "variant": "light",
+      "x": 1350,
+      "y": 850,
+      "width": 650,
+      "height": 310,
+      "label": "2023 – 2025",
+      "label_color": "#C18B23",
+      "headline": "AI ONLY TALKED.",
+      "rest_rotate": -1.8,
+      "enter_at": 0.3,
+      "drop_duration": 0.24,
+      "z_index": 10,
+      "motion": [
+        { "t": 0.3, "x": 1280, "y": 825, "rotateZ": -5.5, "scale": 0.98 },
+        { "t": 0.82, "x": 1350, "y": 850, "rotateZ": -1.8, "scale": 1.0 }
+      ],
+      "sfx": "paper_slap"
+    },
+    {
+      "id": "sticker_chat",
+      "type": "sticker",
+      "preset": "chat_box",
+      "x": 1450,
+      "y": 1175,
+      "width": 400,
+      "height": 300,
+      "rest_rotate": 2.1,
+      "enter_at": 1.2,
+      "drop_duration": 0.24,
+      "z_index": 15,
+      "motion": [
+        { "t": 1.2, "x": 1385, "y": 1135, "rotateZ": -3.5, "scale": 1.03 },
+        { "t": 1.78, "x": 1450, "y": 1175, "rotateZ": 2.1, "scale": 1.0 }
+      ],
+      "sfx": "card_thud"
+    },
+    {
+      "id": "card_agentic",
+      "type": "terminal_card",
+      "x": 2300,
+      "y": 990,
+      "width": 630,
+      "height": 470,
+      "title": "AGENTIC_RUNNER // 2026",
+      "rest_rotate": 1.2,
+      "enter_at": 3.1,
+      "drop_duration": 0.24,
+      "z_index": 12,
+      "motion": [
+        { "t": 3.1, "x": 2380, "y": 940, "rotateZ": 4.8, "scale": 0.98 },
+        { "t": 3.62, "x": 2300, "y": 990, "rotateZ": 1.2, "scale": 1.0 }
+      ],
+      "sfx": "card_thud",
+      "pills": [
+        { "id": "p1", "text": "BOOKED", "activate_at": 3.85 },
+        { "id": "p2", "text": "NEGOTIATED", "activate_at": 4.45 },
+        { "id": "p3", "text": "DEPLOYED", "activate_at": 5.05 }
+      ],
+      "cursor_path": [
+        { "t": 3.55, "x": 480, "y": 290, "click": false },
+        { "t": 3.85, "x": 300, "y": 115, "click": true },
+        { "t": 4.45, "x": 300, "y": 185, "click": true },
+        { "t": 5.05, "x": 300, "y": 255, "click": true }
+      ]
+    },
+    {
+      "id": "clip_80pct",
+      "type": "clipping",
+      "x": 3150,
+      "y": 1300,
+      "width": 720,
+      "height": 310,
+      "source": "WORKFORCE BRIEF // 2026",
+      "html": "Entry-level tasks: <span data-hl='hl_80'>80% AUTOMATED.</span>",
+      "rest_rotate": -1.4,
+      "enter_at": 6.1,
+      "drop_duration": 0.22,
+      "z_index": 12,
+      "motion": [
+        { "t": 6.1, "x": 3260, "y": 1240, "rotateZ": -5.2, "scale": 0.98 },
+        { "t": 6.72, "x": 3150, "y": 1300, "rotateZ": -1.4, "scale": 1.0 }
+      ],
+      "sfx": "paper_slap"
+    },
+    {
+      "id": "strip_stopped",
+      "type": "torn_paper",
+      "variant": "crimson",
+      "x": 3150,
+      "y": 1540,
+      "width": 650,
+      "height": 270,
+      "headline": "IT STOPPED ASKING.",
+      "rest_rotate": 2.0,
+      "enter_at": 7.2,
+      "drop_duration": 0.2,
+      "z_index": 16,
+      "motion": [
+        { "t": 7.2, "x": 3210, "y": 1485, "rotateZ": 5.2, "scale": 0.98 },
+        { "t": 7.72, "x": 3150, "y": 1540, "rotateZ": 2.0, "scale": 1.0 }
+      ],
+      "sfx": "paper_slap"
+    },
+    {
+      "id": "prop_brand_token",
+      "type": "sticker",
+      "preset": "brand_token",
+      "x": 3370,
+      "y": 1740,
+      "width": 250,
+      "height": 250,
+      "rest_rotate": -8,
+      "enter_at": 8.2,
+      "drop_duration": 0.24,
+      "z_index": 3,
+      "sfx": "card_thud"
+    }
+  ],
+  "actions": [
+    {
+      "type": "highlight",
+      "target_id": "hl_80",
+      "color": "rgba(217,169,54,0.52)",
+      "enter_at": 6.7,
+      "duration": 0.4,
+      "sfx": "marker_swipe"
+    }
+  ]
+}
