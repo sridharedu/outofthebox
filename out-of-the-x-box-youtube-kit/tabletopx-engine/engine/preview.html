@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TabletopX — Offline Animation Library &amp; Stage Previewer</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body class="tx-preview-body">
+  <svg class="filter-defs" aria-hidden="true" focusable="false">
+    <filter id="tableNoise" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="17"></feTurbulence>
+    </filter>
+    <filter id="stickerOutline" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="8" result="expanded"></feMorphology>
+      <feFlood flood-color="#FFFFFF" result="matte"></feFlood>
+      <feComposite in="matte" in2="expanded" operator="in" result="outline"></feComposite>
+      <feMerge><feMergeNode in="outline"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+    </filter>
+  </svg>
+
+  <header class="tx-topbar">
+    <div class="tx-brand">
+      <span class="tx-brand-mark" aria-hidden="true">𝑥</span>
+      <div class="tx-brand-copy">
+        <span class="tx-brand-title">TabletopX</span>
+        <span class="tx-brand-sub">Out of the X Box · Offline Engine</span>
+      </div>
+    </div>
+
+    <nav class="tx-mode-tabs" role="tablist" aria-label="Previewer modes">
+      <button type="button" class="tx-tab active" data-mode="lab" role="tab" aria-selected="true">Animation Library</button>
+      <button type="button" class="tx-tab" data-mode="stage" role="tab" aria-selected="false">Episode Stage</button>
+    </nav>
+
+    <div class="tx-topbar-right">
+      <label class="tx-inline-label" for="global-theme">
+        <span>Theme</span>
+        <select id="global-theme" class="tx-select">
+          <option value="out_of_the_x_box">Out of the X Box</option>
+          <option value="slate_newsroom">Slate Newsroom</option>
+          <option value="warm_archive">Warm Archive</option>
+        </select>
+      </label>
+      <span id="catalog-count" class="tx-count">36 plugins</span>
+    </div>
+  </header>
+
+  <main class="tx-shell">
+    <!-- MODE 1: Animation Library Lab -->
+    <section id="mode-lab" class="tx-mode active" aria-label="Animation Library Lab">
+      <aside class="tx-sidebar">
+        <div class="tx-search-box">
+          <input id="plugin-search" type="search" class="tx-input" placeholder="Search animations, tags, aliases..." autocomplete="off">
+        </div>
+        <div id="category-list" class="tx-categories" role="tablist" aria-label="Animation categories"></div>
+        <div id="plugin-list" class="tx-plugin-list" role="listbox" aria-label="Plugins"></div>
+      </aside>
+
+      <div class="tx-center">
+        <div id="lab-stage-panel" class="tx-stage-panel">
+          <div class="tx-stage-frame" id="lab-stage-frame">
+            <div class="tx-stage-scaler" id="lab-stage-scaler">
+              <div id="viewport" aria-label="Plugin preview viewport">
+                <div id="world">
+                  <div id="layer-table" class="world-layer">
+                    <div class="table-vignette"></div>
+                    <div class="table-texture"></div>
+                    <div class="table-grain"></div>
+                    <svg class="corner-web corner-web-tl" viewBox="0 0 360 360" aria-hidden="true">
+                      <g fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M0 0 L340 40 M0 0 L310 140 M0 0 L240 240 M0 0 L140 310 M0 0 L40 340"/>
+                        <path d="M70 8 Q62 42 50 50 Q42 62 8 70"/>
+                        <path d="M135 16 Q116 82 95 95 Q82 116 16 135"/>
+                        <path d="M210 24 Q180 128 148 148 Q128 180 24 210"/>
+                        <path d="M290 34 Q248 176 205 205 Q176 248 34 290"/>
+                      </g>
+                    </svg>
+                    <svg class="corner-web corner-web-br" viewBox="0 0 360 360" aria-hidden="true">
+                      <g fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M0 0 L340 40 M0 0 L310 140 M0 0 L240 240 M0 0 L140 310 M0 0 L40 340"/>
+                        <path d="M70 8 Q62 42 50 50 Q42 62 8 70"/>
+                        <path d="M135 16 Q116 82 95 95 Q82 116 16 135"/>
+                        <path d="M210 24 Q180 128 148 148 Q128 180 24 210"/>
+                        <path d="M290 34 Q248 176 205 205 Q176 248 34 290"/>
+                      </g>
+                    </svg>
+                    <div class="ghost-x ghost-x-a">𝑥</div>
+                    <div class="ghost-x ghost-x-b">𝑥</div>
+                  </div>
+                  <svg id="layer-underlays" class="world-layer" viewBox="0 0 8000 4000" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  <div id="layer-items" class="world-layer"></div>
+                  <div id="layer-transfers" class="world-layer"></div>
+                </div>
+                <div class="desk-horizon-stripe" aria-hidden="true"></div>
+                <div id="layer-cutaways" aria-hidden="true"></div>
+                <div id="hud" aria-hidden="true"><span id="watermark"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tx-transport">
+            <button id="lab-play" type="button" class="tx-btn tx-btn-primary">Play</button>
+            <button id="lab-restart" type="button" class="tx-btn">Restart</button>
+            <button id="lab-sfx" type="button" class="tx-btn">Play SFX</button>
+            <input id="lab-scrub" type="range" class="tx-range" min="0" max="5" step="0.016667" value="0" aria-label="Lab timeline scrubber">
+            <output id="lab-time" class="tx-mono">0.00 s</output>
+            <label class="tx-check"><input id="lab-loop" type="checkbox" checked> Loop</label>
+          </div>
+        </div>
+
+        <div id="roadmap-panel" class="tx-roadmap-panel" hidden>
+          <div class="tx-roadmap-head">
+            <h2>Planned Animation Roadmap</h2>
+            <p id="roadmap-meta">Additional animations ready to implement as drop-in plugins in <code>engine/plugins/</code>.</p>
+          </div>
+          <div id="roadmap-grid" class="tx-roadmap-grid"></div>
+        </div>
+      </div>
+
+      <aside class="tx-inspector" aria-label="Plugin inspector">
+        <div class="tx-inspector-head">
+          <div id="insp-cat" class="tx-kicker">Editorial &amp; Paper</div>
+          <h2 id="insp-name" class="tx-insp-title">Torn Paper Headline</h2>
+          <div id="insp-id" class="tx-mono tx-muted">torn_paper_headline</div>
+          <p id="insp-desc" class="tx-insp-desc"></p>
+          <dl class="tx-meta-grid">
+            <div><dt>Aliases</dt><dd id="insp-aliases">—</dd></div>
+            <div><dt>Default Size</dt><dd id="insp-size">—</dd></div>
+            <div><dt>Default SFX</dt><dd id="insp-sfx">—</dd></div>
+            <div><dt>Mood Affinity</dt><dd id="insp-moods">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="tx-controls-block">
+          <label class="tx-field">
+            <span>Entry Style</span>
+            <select id="insp-entry" class="tx-select">
+              <option value="z_drop">z_drop</option>
+              <option value="slide_in">slide_in</option>
+              <option value="tape_down">tape_down</option>
+              <option value="stamp">stamp</option>
+              <option value="unroll">unroll</option>
+              <option value="throw">throw</option>
+              <option value="slam">slam</option>
+              <option value="place">place</option>
+              <option value="slide">slide</option>
+              <option value="coin">coin</option>
+              <option value="pop">pop</option>
+            </select>
+          </label>
+          <div class="tx-field-row">
+            <label class="tx-field">
+              <span>Enter At (s)</span>
+              <input id="insp-enter-at" type="number" class="tx-input" min="0" max="10" step="0.1" value="0.2">
+            </label>
+            <label class="tx-field">
+              <span>Duration (s)</span>
+              <input id="insp-duration" type="number" class="tx-input" min="1.5" max="15" step="0.5" value="5.0">
+            </label>
+          </div>
+          <label class="tx-field">
+            <span>Tilt (deg)</span>
+            <input id="insp-rotate" type="number" class="tx-input" min="-20" max="20" step="0.5" value="0">
+          </label>
+        </div>
+
+        <div class="tx-json-block">
+          <div class="tx-json-head">
+            <span>Props JSON</span>
+            <div class="tx-json-actions">
+              <button id="insp-reset" type="button" class="tx-btn tx-btn-sm">Reset</button>
+              <button id="insp-apply" type="button" class="tx-btn tx-btn-sm">Apply</button>
+            </div>
+          </div>
+          <textarea id="insp-json" class="tx-textarea tx-mono" spellcheck="false" aria-label="Plugin JSON properties"></textarea>
+          <div id="insp-error" class="tx-error" hidden></div>
+          <button id="insp-copy" type="button" class="tx-btn tx-btn-primary tx-btn-full">Copy Item JSON</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- MODE 2: Episode Stage -->
+    <section id="mode-stage" class="tx-mode" aria-label="Episode Stage">
+      <div class="tx-stage-toolbar">
+        <label class="tx-inline-label" for="ep-select">
+          <span>Episode</span>
+          <select id="ep-select" class="tx-select"></select>
+        </label>
+        <button id="ep-reload" type="button" class="tx-btn">Reload</button>
+        <label class="tx-btn tx-file-btn">
+          <span>Load Local VO</span>
+          <input id="ep-vo-file" type="file" accept="audio/*" hidden>
+        </label>
+        <span id="ep-vo-name" class="tx-mono tx-muted">No VO loaded</span>
+
+        <div class="tx-stage-toolbar-right">
+          <label class="tx-check"><input id="ep-drift" type="checkbox" checked> Camera Drift</label>
+          <label class="tx-check"><input id="ep-mute" type="checkbox"> Mute Foley</label>
+          <label class="tx-inline-label" for="ep-foley">
+            <span>SFX</span>
+            <input id="ep-foley" type="range" class="tx-range tx-range-sm" min="0" max="1.2" step="0.05" value="0.52">
+          </label>
+          <span id="ep-stats" class="tx-mono tx-muted">—</span>
+        </div>
+      </div>
+
+      <div class="tx-stage-panel tx-stage-panel-full">
+        <div class="tx-stage-frame tx-iframe-frame" id="ep-frame-wrap">
+          <iframe id="ep-iframe" title="TabletopX Episode Renderer" src="about:blank"></iframe>
+        </div>
+
+        <div id="ep-chapters" class="tx-chapters" hidden></div>
+
+        <div class="tx-transport">
+          <button id="ep-play" type="button" class="tx-btn tx-btn-primary">Play</button>
+          <button id="ep-restart" type="button" class="tx-btn">Restart</button>
+          <select id="ep-speed" class="tx-select tx-select-sm" aria-label="Playback speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+          <input id="ep-scrub" type="range" class="tx-range" min="0" max="30" step="0.016667" value="0" aria-label="Episode timeline scrubber">
+          <output id="ep-time" class="tx-mono">0.00 / 0.00 s</output>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>window.__TABLETOPX_MANUAL__ = true;</script>
+  <script src="themes/themes.js"></script>
+  <script src="motion.js"></script>
+  <script src="components.js"></script>
+  <script src="audio.js"></script>
+  <script src="plugins/utils.js"></script>
+  <script src="plugins/registry.js"></script>
+  <script src="plugins/manifest.js"></script>
+  <script src="renderer.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

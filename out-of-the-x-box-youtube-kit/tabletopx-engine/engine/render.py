@@ -28,14 +28,32 @@ from foley_synth import SPECS, ensure_library
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RENDERER_URL_PATH = "/engine/renderer.html"
-MOTION_PRESETS = {"throw": 0.38, "place": 0.30, "slide": 0.45, "coin": 0.55}
+MOTION_PRESETS = {
+    "throw": 0.38, "slam": 0.24, "place": 0.30, "slide": 0.45, "coin": 0.55, "pop": 0.26,
+    "z_drop": 0.42, "slide_in": 0.44, "tape_down": 0.36, "stamp": 0.24, "unroll": 0.46,
+}
+BGM_EXTS = (".wav", ".mp3", ".m4a", ".ogg", ".flac")
+
+
+def load_valid_plugin_types() -> set[str]:
+    catalog_path = PROJECT_ROOT / "engine" / "plugins" / "catalog.json"
+    if catalog_path.is_file():
+        try:
+            data = json.loads(catalog_path.read_text(encoding="utf-8"))
+            types = set(data.get("validTypes", []))
+            if types:
+                return types
+        except (OSError, ValueError):
+            pass
+    from catalog import build_catalog
+    return set(build_catalog().get("validTypes", []))
 
 
 def motion_duration(item: dict[str, Any]) -> float:
     """Mirror TabletopMotion's default style and duration for audio scheduling."""
     enter = item.get("enter") or {}
-    style = str(enter.get("style") or "throw")
-    return float(enter.get("duration", MOTION_PRESETS[style]))
+    style = str(enter.get("style") or "z_drop")
+    return float(enter.get("duration", MOTION_PRESETS.get(style, 0.42)))
 
 
 def landing_time(item: dict[str, Any]) -> float:
@@ -49,8 +67,62 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         return
 
 
+def compile_chaptered_for_render(raw: dict[str, Any]) -> dict[str, Any]:
+    """Flatten chaptered episode.json into a global timeline for validation and audio scheduling."""
+    chapters = raw.get("chapters")
+    if not isinstance(chapters, list) or not chapters:
+        return raw
+    meta = dict(raw.get("meta") or {})
+    cursor = 0.0
+    compiled_chapters, items, camera, coin_piles, transfers, actions, cutaways = [], [], [], [], [], [], []
+    for idx, ch in enumerate(chapters):
+        dur = max(0.5, float(ch.get("duration", 8.0)))
+        start = cursor
+        compiled_chapters.append({
+            "id": ch.get("id") or f"ch_{idx + 1:02d}",
+            "title": ch.get("title") or f"Chapter {idx + 1}",
+            "mood": str(ch.get("mood") or "analytical").lower(),
+            "stinger": ch.get("stinger"),
+            "start": start,
+            "end": start + dur,
+            "duration": dur,
+        })
+        for kf in ch.get("camera", []):
+            camera.append({**kf, "t": start + float(kf.get("t", 0))})
+        for it in ch.get("items", []):
+            cloned = {**it, "enter_at": start + float(it.get("enter_at", 0))}
+            if isinstance(it.get("cursor_path"), list):
+                cloned["cursor_path"] = [{**pt, "t": start + float(pt.get("t", 0))} for pt in it["cursor_path"]]
+            if isinstance(it.get("moves"), list):
+                cloned["moves"] = [{**m, "at": start + float(m.get("at", 0))} for m in it["moves"]]
+            items.append(cloned)
+        for pile in ch.get("coin_piles", []):
+            coin_piles.append({**pile, "enter_at": start + float(pile.get("enter_at", 0))})
+        for tr in ch.get("transfers", []):
+            transfers.append({**tr, "at": start + float(tr.get("at", 0))})
+        for act in ch.get("actions", []):
+            actions.append({**act, "enter_at": start + float(act.get("enter_at", 0))})
+        for cw in ch.get("cutaways", []):
+            cutaways.append({**cw, "start_at": start + float(cw.get("start_at", 0)), "end_at": start + float(cw.get("end_at", dur))})
+        cursor += dur
+    meta["duration"] = cursor
+    camera.sort(key=lambda k: float(k.get("t", 0)))
+    return {
+        "meta": meta,
+        "theme": raw.get("theme") or {},
+        "chapters": compiled_chapters,
+        "camera": camera,
+        "items": items,
+        "coin_piles": coin_piles,
+        "transfers": transfers,
+        "actions": actions,
+        "cutaways": cutaways,
+    }
+
+
 def load_storyboard(path: Path) -> dict[str, Any]:
-    storyboard = json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    storyboard = compile_chaptered_for_render(raw)
     meta = storyboard.get("meta") or {}
     for key in ("width", "height", "fps", "duration", "world_width", "world_height"):
         if key not in meta or float(meta[key]) <= 0:
@@ -61,7 +133,7 @@ def load_storyboard(path: Path) -> dict[str, Any]:
     if abs(frame_exact - round(frame_exact)) > 1e-6:
         raise ValueError("duration × fps must be an integer frame count")
 
-    valid_types = {"torn_paper", "sticker", "clipping", "terminal_card"}
+    valid_types = load_valid_plugin_types()
     ids: set[str] = set()
     for item in storyboard.get("items", []):
         item_id = str(item.get("id", ""))
@@ -69,25 +141,22 @@ def load_storyboard(path: Path) -> dict[str, Any]:
             raise ValueError(f"item IDs must be non-empty and unique: {item_id!r}")
         ids.add(item_id)
         if item.get("type") not in valid_types:
-            raise ValueError(f"Unsupported item type in {item_id}: {item.get('type')!r}")
-        if float(item.get("width", 0)) <= 0:
+            raise ValueError(f"Unsupported plugin type in {item_id}: {item.get('type')!r}")
+        if float(item.get("width", 1)) <= 0:
             raise ValueError(f"{item_id}.width must be positive")
         if float(item.get("enter_at", 0)) < 0:
             raise ValueError(f"{item_id}.enter_at cannot be negative")
         if item.get("sfx") and item["sfx"] not in SPECS:
             raise ValueError(f"Unknown SFX {item['sfx']!r} on item {item_id}")
-        if item.get("src"):
+        if item.get("src") and not str(item["src"]).startswith(("http://", "https://", "data:")):
             validate_local_asset(path, item["src"], item_id)
         enter = item.get("enter") or {}
         if not isinstance(enter, dict):
             raise ValueError(f"{item_id}.enter must be an object")
-        style = str(enter.get("style") or "throw")
+        style = str(enter.get("style") or "z_drop")
         if style not in MOTION_PRESETS:
             raise ValueError(f"Unsupported entrance style on {item_id}: {style!r}")
-        try:
-            duration = motion_duration(item)
-        except (TypeError, ValueError) as exc:
-            raise ValueError(f"{item_id}.enter.duration must be a positive number") from exc
+        duration = motion_duration(item)
         if not math.isfinite(duration) or duration <= 0:
             raise ValueError(f"{item_id}.enter.duration must be a positive number")
         if "from" in enter and (not isinstance(enter["from"], list) or len(enter["from"]) != 2 or any(not math.isfinite(float(value)) for value in enter["from"])):
@@ -95,18 +164,6 @@ def load_storyboard(path: Path) -> dict[str, Any]:
         moves = item.get("moves", [])
         if any(float(moves[i]["at"]) > float(moves[i + 1]["at"]) for i in range(len(moves) - 1)):
             raise ValueError(f"{item_id}.moves must be sorted by at")
-        if any(float(move["at"]) < landing_time(item) or float(move.get("duration", 0)) <= 0 for move in moves):
-            raise ValueError(f"{item_id}.moves must start after landing and have positive duration")
-        ride = item.get("ride")
-        if ride is not None:
-            if not isinstance(ride, dict):
-                raise ValueError(f"{item_id}.ride must be an object")
-            try:
-                belt_values = [float(ride[key]) for key in ("x", "y", "straight", "radius", "speed")]
-            except (KeyError, TypeError, ValueError) as exc:
-                raise ValueError(f"{item_id}.ride needs x, y, straight, radius, and speed") from exc
-            if any(not math.isfinite(value) for value in belt_values) or belt_values[2] < 0 or belt_values[3] <= 0:
-                raise ValueError(f"{item_id}.ride needs a positive radius and non-negative straight length")
         points = item.get("cursor_path", [])
         if any(float(points[i]["t"]) > float(points[i + 1]["t"]) for i in range(len(points) - 1)):
             raise ValueError(f"{item_id}.cursor_path must be sorted by time")
@@ -115,7 +172,7 @@ def load_storyboard(path: Path) -> dict[str, Any]:
     if any(float(camera[i]["t"]) > float(camera[i + 1]["t"]) for i in range(len(camera) - 1)):
         raise ValueError("camera keyframes must be sorted by t")
     duration = float(meta["duration"])
-    if any(float(key.get("t", 0)) < 0 or float(key["t"]) > duration for key in camera):
+    if any(float(key.get("t", 0)) < 0 or float(key["t"]) > duration + 1e-6 for key in camera):
         raise ValueError("camera keyframes must stay inside the episode duration")
     for key in camera:
         if key.get("sfx") and key["sfx"] not in SPECS:
@@ -129,19 +186,13 @@ def load_storyboard(path: Path) -> dict[str, Any]:
         count = int(pile.get("count", 0))
         if not pile_id or count < 1 or count > 250 or float(pile.get("radius", 0)) <= 0:
             raise ValueError("coin_piles need a unique id, count in 1..250, and positive radius")
-        if float(pile.get("enter_at", 0)) < 0 or float(pile.get("stagger", 0.06)) < 0:
-            raise ValueError(f"{pile_id}.enter_at and stagger cannot be negative")
         if pile.get("sfx") and pile["sfx"] not in SPECS:
             raise ValueError(f"Unknown SFX {pile['sfx']!r} on coin pile {pile_id}")
         template = pile.get("item") or {}
-        if not isinstance(template, dict):
-            raise ValueError(f"{pile_id}.item must be an object")
         if template.get("type", "sticker") not in valid_types:
             raise ValueError(f"Unsupported coin pile item type on {pile_id}")
         if template.get("src"):
             validate_local_asset(path, template["src"], pile_id)
-        if template.get("sfx") and template["sfx"] not in SPECS:
-            raise ValueError(f"Unknown SFX {template['sfx']!r} on coin pile {pile_id}")
         for index in range(count):
             generated_id = f"{pile_id}_{index}"
             if generated_id in generated_ids:
@@ -196,14 +247,86 @@ def collect_audio_events(storyboard: dict[str, Any]) -> list[dict[str, Any]]:
             for index in range(int(pile["count"])):
                 item["enter_at"] = float(pile.get("enter_at", 0)) + index * float(pile.get("stagger", 0.06))
                 events.append({"at": landing_time(item), "name": sound, "source": f"{pile['id']}_{index}"})
+    for tr in storyboard.get("transfers", []):
+        if tr.get("sfx"):
+            events.append({"at": float(tr.get("at", 0)) + float(tr.get("duration", 0.55)), "name": tr["sfx"], "source": tr.get("id", "transfer")})
     for key in storyboard.get("camera", []):
         if key.get("sfx"):
             events.append({"at": float(key["t"]), "name": key["sfx"], "source": "camera"})
+    for ch in storyboard.get("chapters", []):
+        stinger = ch.get("stinger")
+        if stinger and stinger in SPECS and float(ch.get("start", 0)) >= 0:
+            events.append({"at": float(ch.get("start", 0)), "name": stinger, "source": f"{ch.get('id', 'ch')}.stinger"})
     for action in storyboard.get("actions", []):
         if action.get("sfx"):
             events.append({"at": float(action.get("enter_at", 0)), "name": action["sfx"], "source": action.get("target_id", "action")})
     events.sort(key=lambda event: (event["at"], event["name"], event["source"]))
     return events
+
+
+def pick_mood_track(mood: str) -> Path | None:
+    folder = PROJECT_ROOT / "audio" / "bgm" / mood.lower()
+    if not folder.is_dir():
+        return None
+    for p in sorted(folder.iterdir()):
+        if p.is_file() and p.suffix.lower() in BGM_EXTS:
+            return p
+    return None
+
+
+def pick_room_tone(episode_dir: Path | None = None) -> Path | None:
+    search_dirs = []
+    if episode_dir is not None:
+        search_dirs.append(episode_dir / "audio")
+    search_dirs.append(PROJECT_ROOT / "audio" / "room_tone")
+    for folder in search_dirs:
+        if not folder.is_dir():
+            continue
+        for p in sorted(folder.iterdir()):
+            if p.is_file() and p.suffix.lower() in BGM_EXTS and ("room" in p.stem.lower() or "ambience" in p.stem.lower() or folder.name == "room_tone"):
+                return p
+    return None
+
+
+def build_bgm_mood_bed(ffmpeg: str, chapters: list[dict[str, Any]], duration: float, out_path: Path, crossfade_s: float = 2.0) -> Path | None:
+    """Stitch per-chapter mood BGM loops with smooth 1.5-2.5s crossfades."""
+    segments: list[tuple[Path, float]] = []
+    for ch in chapters:
+        mood = str(ch.get("mood") or "analytical")
+        track = pick_mood_track(mood)
+        if track is None:
+            continue
+        dur = max(1.0, float(ch.get("duration", 8.0)))
+        if segments and segments[-1][0] == track:
+            segments[-1] = (track, segments[-1][1] + dur)
+        else:
+            segments.append((track, dur))
+    if not segments:
+        return None
+    cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "warning"]
+    for track, dur in segments:
+        cmd += ["-stream_loop", "-1", "-t", f"{dur + crossfade_s:.3f}", "-i", str(track)]
+    if len(segments) == 1:
+        filt = f"[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=duration={duration:.6f}[bgm]"
+    else:
+        parts = [f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[m{i}]" for i in range(len(segments))]
+        prev = "m0"
+        for i in range(1, len(segments)):
+            out_lbl = "bgm" if i == len(segments) - 1 else f"x{i}"
+            fade = min(crossfade_s, max(0.5, segments[i][1] * 0.25))
+            parts.append(f"[{prev}][m{i}]acrossfade=d={fade:.2f}:c1=tri:c2=tri[{out_lbl}]")
+            prev = out_lbl
+        parts.append(f"[bgm]atrim=duration={duration:.6f}[bgm_final]")
+        filt = ";".join(parts)
+        map_lbl = "[bgm_final]"
+    if len(segments) == 1:
+        map_lbl = "[bgm]"
+    cmd += ["-filter_complex", filt, "-map", map_lbl, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_path)]
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if res.returncode != 0:
+        print(f"WARN: BGM mood bed skipped ({res.stderr.strip()})", flush=True)
+        return None
+    return out_path
 
 
 def validate_local_asset(storyboard_path: Path, relative_asset: str, item_id: str) -> Path:
@@ -264,14 +387,23 @@ def hash_file(path: Path) -> str:
 def render_fingerprint(storyboard_path: Path, options: dict[str, Any]) -> str:
     """Invalidate segment caches when content, renderer, assets, or settings change."""
     digest = hashlib.sha256()
-    inputs = [storyboard_path, Path(__file__), PROJECT_ROOT / "engine" / "renderer.html", PROJECT_ROOT / "engine" / "renderer.js", PROJECT_ROOT / "engine" / "motion.js", PROJECT_ROOT / "engine" / "styles.css"]
+    inputs = [
+        storyboard_path, Path(__file__),
+        PROJECT_ROOT / "engine" / "renderer.html",
+        PROJECT_ROOT / "engine" / "renderer.js",
+        PROJECT_ROOT / "engine" / "motion.js",
+        PROJECT_ROOT / "engine" / "styles.css",
+        PROJECT_ROOT / "engine" / "themes" / "themes.js",
+    ]
+    inputs.extend(sorted((PROJECT_ROOT / "engine" / "plugins").glob("*.js")))
     inputs.extend(sorted((PROJECT_ROOT / "engine" / "textures").glob("*")))
     inputs.extend(sorted((PROJECT_ROOT / "engine" / "fonts").glob("*.woff2")))
-    storyboard = json.loads(storyboard_path.read_text(encoding="utf-8"))
-    sourced_items = list(storyboard.get("items", [])) + [pile.get("item") or {} for pile in storyboard.get("coin_piles", [])]
+    storyboard = compile_chaptered_for_render(json.loads(storyboard_path.read_text(encoding="utf-8")))
+    sourced_items = list(storyboard.get("items", [])) + list(storyboard.get("cutaways", [])) + [pile.get("item") or {} for pile in storyboard.get("coin_piles", [])]
     for item in sourced_items:
-        if item.get("src"):
-            inputs.append(validate_local_asset(storyboard_path, item["src"], str(item.get("id", "coin_pile"))))
+        src = item.get("src")
+        if src and not str(src).startswith(("http://", "https://", "data:")):
+            inputs.append(validate_local_asset(storyboard_path, src, str(item.get("id", "asset"))))
     for path in inputs:
         if path.is_file():
             digest.update(path.relative_to(PROJECT_ROOT).as_posix().encode("utf-8"))
@@ -457,17 +589,55 @@ def write_concat_list(path: Path, segment_paths: list[Path]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def build_delivery_command(ffmpeg: str, concat_list: Path, foley: Path, output: Path, duration: float, frame_count: int, voiceover: Path | None) -> list[str]:
+def build_delivery_command(
+    ffmpeg: str, concat_list: Path, foley: Path, output: Path, duration: float,
+    frame_count: int, voiceover: Path | None, bgm_bed: Path | None = None, room_tone: Path | None = None,
+) -> list[str]:
     command = [ffmpeg, "-y", "-hide_banner", "-loglevel", "warning", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-i", str(foley)]
+    filters = [f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.6f}[foley]"]
+    mix_inputs = ["[foley]"]
+    idx = 2
+
+    vo_label = None
     if voiceover is not None:
         if not voiceover.is_file():
             raise FileNotFoundError(f"Voiceover not found: {voiceover}")
         command += ["-i", str(voiceover)]
-        audio_filter = f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo[foley];[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=0dB,apad=pad_dur={duration:.6f},atrim=duration={duration:.6f}[voice];[foley][voice]amix=inputs=2:duration=first:normalize=0,atrim=duration={duration:.6f}[aout]"
+        # Track 1: normalize narration toward -14 LUFS broadcast loudness
+        filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur={duration:.6f},atrim=duration={duration:.6f}[voice_raw]")
+        if bgm_bed is not None and bgm_bed.is_file():
+            filters.append("[voice_raw]asplit=2[voice][voice_sc]")
+            vo_label = "[voice_sc]"
+        else:
+            filters.append("[voice_raw]anull[voice]")
+        mix_inputs.append("[voice]")
+        idx += 1
+
+    if bgm_bed is not None and bgm_bed.is_file():
+        command += ["-i", str(bgm_bed)]
+        # Track 2: ambient bed at -20 dB, further ducked under Track 1 speech via sidechaincompress
+        if vo_label:
+            filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-18dB,atrim=duration={duration:.6f}[bgm_in]")
+            filters.append(f"[bgm_in]{vo_label}sidechaincompress=threshold=0.025:ratio=5:attack=40:release=420:makeup=1[bgm]")
+        else:
+            filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-20dB,atrim=duration={duration:.6f}[bgm]")
+        mix_inputs.append("[bgm]")
+        idx += 1
+
+    if room_tone is not None and room_tone.is_file():
+        command += ["-stream_loop", "-1", "-t", f"{duration:.6f}", "-i", str(room_tone)]
+        # Track 4: subtle ambient room tone (-32 dB)
+        filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=-32dB,atrim=duration={duration:.6f}[room]")
+        mix_inputs.append("[room]")
+        idx += 1
+
+    if len(mix_inputs) == 1:
+        filters.append("[foley]anull[aout]")
     else:
-        audio_filter = f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.6f}[aout]"
+        filters.append(f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:normalize=0,atrim=duration={duration:.6f}[aout]")
+
     command += [
-        "-filter_complex", audio_filter, "-map", "0:v:0", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-filter_complex", ";".join(filters), "-map", "0:v:0", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
         "-ar", "48000", "-ac", "2", "-frames:v", str(frame_count), "-movflags", "+faststart", str(output),
     ]
     return command
@@ -704,9 +874,11 @@ def render_video(
         write_concat_list(concat_list, segment_paths)
         foley_path = cache_dir / "foley_mix.wav"
         mix_foley_track(events, sfx_dir, foley_path, duration)
+        bgm_bed_path = build_bgm_mood_bed(ffmpeg, storyboard.get("chapters", []), duration, cache_dir / "bgm_mood_bed.wav")
+        room_tone_path = pick_room_tone(storyboard_path.parent)
         temporary_output = output.with_name(output.stem + ".partial" + output.suffix)
         log_path = output.with_suffix(".ffmpeg.log")
-        command = build_delivery_command(ffmpeg, concat_list, foley_path, temporary_output, duration, frame_count, voiceover)
+        command = build_delivery_command(ffmpeg, concat_list, foley_path, temporary_output, duration, frame_count, voiceover, bgm_bed_path, room_tone_path)
         try:
             with log_path.open("wb") as log_file:
                 result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=log_file)

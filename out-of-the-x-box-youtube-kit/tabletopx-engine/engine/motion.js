@@ -26,27 +26,33 @@
   }
 
   const PRESETS = {
-    throw: { duration: 0.38, from: [220, -620], height: 260, spin: 14, flex: 28 },
-    slam:  { duration: 0.24, from: [0, -760],   height: 310, spin: 5,  flex: 16 },
-    place: { duration: 0.30, from: [40, -90],   height: 180, spin: 5,  flex: 10 },
-    slide: { duration: 0.45, from: [-500, 0],   height: 6,   spin: 4,  flex: 0  },
-    coin:  { duration: 0.55, from: [120, -520], height: 220, spin: 40, flex: 0, turns: 2 },
-    pop:   { duration: 0.26, from: [0, -40],    height: 90,  spin: 6,  flex: 0  },
+    throw:     { duration: 0.38, from: [220, -620],  height: 260, spin: 14, flex: 28 },
+    slam:      { duration: 0.24, from: [0, -760],    height: 310, spin: 5,  flex: 16 },
+    place:     { duration: 0.30, from: [40, -90],    height: 180, spin: 5,  flex: 10 },
+    slide:     { duration: 0.45, from: [-500, 0],    height: 6,   spin: 4,  flex: 0  },
+    coin:      { duration: 0.55, from: [120, -520],  height: 220, spin: 40, flex: 0, turns: 2 },
+    pop:       { duration: 0.26, from: [0, -40],     height: 90,  spin: 6,  flex: 0  },
+    // Unified TabletopX 5 signature entry styles
+    z_drop:    { duration: 0.42, from: [0, -240],    height: 290, spin: 8,  flex: 18 },
+    slide_in:  { duration: 0.44, from: [-560, 20],   height: 18,  spin: 5,  flex: 4  },
+    tape_down: { duration: 0.36, from: [60, -180],   height: 150, spin: 10, flex: 14 },
+    stamp:     { duration: 0.24, from: [0, -120],    height: 260, spin: 12, flex: 0  },
+    unroll:    { duration: 0.46, from: [0, -36],     height: 40,  spin: 2,  flex: 0  },
   };
 
   const spec = (item) => {
-    const style = (item.enter && item.enter.style) || 'throw';
-    return Object.assign({}, PRESETS[style] || PRESETS.throw, item.enter);
+    const style = (item.enter && item.enter.style) || 'z_drop';
+    return Object.assign({}, PRESETS[style] || PRESETS.z_drop, item.enter);
   };
 
-  const landTime = (item) => num(item.enter_at, 0) + num(spec(item).duration, 0.38);
+  const landTime = (item) => num(item.enter_at, 0) + num(spec(item).duration, 0.42);
 
   // Returns item pose, shadow pose, and coin flip thickness metadata.
   function pose(item, t) {
     const s = spec(item);
-    const style = s.style || 'throw';
+    const style = s.style || 'z_drop';
     const enterAt = num(item.enter_at, 0);
-    const duration = Math.max(0.001, num(s.duration, 0.38));
+    const duration = Math.max(0.001, num(s.duration, 0.42));
     const p = clamp((t - enterAt) / duration);
     const e = style === 'pop' ? outBack(p, 1.35) : outCubic(p);
     const rest = num(item.rest_rotate, 0);
@@ -69,19 +75,38 @@
       ry = 0;
       const rad = (rx * Math.PI) / 180;
       edgeDepth = Math.abs(Math.sin(rad));
-    } else if (style === 'slide') {
+    } else if (style === 'slide' || style === 'slide_in') {
       rx = 0;
-      ry = 0;
+      ry = style === 'slide_in' ? -8 * (1 - outCubic(p)) : 0;
+      scale = lerp(0.96, 1.0, e);
     } else if (style === 'pop') {
       rx = 0;
       ry = 0;
       scale = lerp(0.55, 1.0, e);
-    } else if (style === 'slam') {
-      const impact = p >= 1 ? 0 : Math.pow(1 - p, 2.2);
+    } else if (style === 'slam' || style === 'stamp') {
+      const impact = p >= 1 ? 0 : Math.pow(1 - p, 2.35);
       h = height * impact;
-      rx = 24 * impact;
+      rx = (style === 'stamp' ? 14 : 24) * impact;
       ry = 0;
-      scale = 1 + 0.42 * clamp(h / 300);
+      scale = style === 'stamp'
+        ? lerp(1.58, 1.0, outCubic(p)) + (p > 0.72 && p < 1 ? Math.sin(((p - 0.72) / 0.28) * Math.PI) * -0.05 : 0)
+        : 1 + 0.42 * clamp(h / 300);
+    } else if (style === 'z_drop') {
+      const settle = outBack(p, 0.85);
+      h = height * Math.pow(1 - p, 2.0);
+      rx = 20 * (1 - outCubic(p));
+      ry = -6 * (1 - outCubic(p));
+      scale = lerp(1.28, 1.0, settle);
+    } else if (style === 'tape_down') {
+      h = height * Math.pow(1 - p, 1.8);
+      rx = 16 * (1 - outCubic(p));
+      ry = 8 * (1 - outCubic(p));
+      scale = lerp(1.12, 1.0, outCubic(p));
+    } else if (style === 'unroll') {
+      rx = 52 * (1 - outCubic(p));
+      ry = 0;
+      h = height * (1 - outCubic(p));
+      scale = lerp(0.9, 1.0, outCubic(p));
     }
 
     const lift = clamp(h / 260);
@@ -92,7 +117,7 @@
       progress: p,
       item: {
         x: gx,
-        y: gy - h * 0.6,
+        y: gy - h * 0.55,
         scale,
         rx,
         ry,
@@ -102,10 +127,10 @@
       },
       shadow: {
         x: gx + 4 + h * 0.34,
-        y: gy + 6 + h * 0.22,
-        blur: 5 + h * 0.11,
-        opacity: visible ? lerp(0.58, 0.18, lift) : 0,
-        scale: 1 + 0.1 * lift,
+        y: gy + 8 + h * 0.24,
+        blur: 5 + h * 0.12,
+        opacity: visible ? lerp(0.62, 0.16, lift) : 0,
+        scale: 1 + 0.12 * lift,
         rz: rest + num(s.spin, 0) * (1 - outCubic(p)),
       },
     };
@@ -352,6 +377,8 @@
         id: ch.id || `ch_${chapters.length + 1}`,
         title: ch.title || `Chapter ${chapters.length + 1}`,
         subtitle: ch.subtitle || '',
+        mood: ch.mood || 'analytical',
+        stinger: ch.stinger || null,
         start,
         end,
         duration: dur,

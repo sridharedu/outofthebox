@@ -1,0 +1,1110 @@
+{
+  "schema": "tabletopx-plugin-catalog-v2",
+  "pluginCount": 36,
+  "validTypes": [
+    "bar_chart_race",
+    "browser_search_type",
+    "calendar",
+    "calendar_3d_flip",
+    "candlestick_chart",
+    "candlestick_ticker",
+    "chat_thread_bubbles",
+    "clipping",
+    "conveyor_belt",
+    "conveyor_loop",
+    "countdown_clock",
+    "counter",
+    "die_cut_sticker_frame",
+    "flow_transfer_nodes",
+    "fullbleed_video_cutaway",
+    "index_card_stack",
+    "line_area_trend",
+    "missing_rung_ladder",
+    "news_clipping_highlight",
+    "notification_stack",
+    "pin_callout_marker",
+    "price_tag",
+    "price_tag_drop",
+    "radar_pulse_rings",
+    "ratio_split_meter",
+    "red_string_pin_link",
+    "redacted_file_reveal",
+    "screenshot_evidence_card",
+    "spotlight_focus_dim",
+    "stamp_seal_badge",
+    "stat_odometer_counter",
+    "sticker",
+    "sticky_note_pin",
+    "stopwatch",
+    "stopwatch_precision",
+    "switch",
+    "tabletop_video_card",
+    "terminal_autonomous_cursor",
+    "terminal_card",
+    "timeline_ribbon_scrub",
+    "toggle_switch_panel",
+    "torn_paper",
+    "torn_paper_headline",
+    "tweet_social_card",
+    "underlay_connector_path",
+    "vector_route_arrow",
+    "wallet_slot"
+  ],
+  "aliases": {
+    "calendar": "calendar_3d_flip",
+    "candlestick_chart": "candlestick_ticker",
+    "conveyor_belt": "conveyor_loop",
+    "sticker": "die_cut_sticker_frame",
+    "clipping": "news_clipping_highlight",
+    "price_tag": "price_tag_drop",
+    "counter": "stat_odometer_counter",
+    "stopwatch": "stopwatch_precision",
+    "terminal_card": "terminal_autonomous_cursor",
+    "switch": "toggle_switch_panel",
+    "torn_paper": "torn_paper_headline"
+  },
+  "plugins": [
+    {
+      "id": "bar_chart_race",
+      "file": "bar_chart_race.js",
+      "name": "Bar Chart Race",
+      "category": "data_finance",
+      "aliases": [],
+      "tags": [
+        "bar",
+        "chart",
+        "ranking",
+        "compare",
+        "race",
+        "growth",
+        "data"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "slide_in",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        740,
+        390
+      ],
+      "description": "Animated horizontal comparison bars expanding smoothly into position with highlighted crimson leader bar and numeric tags."
+    },
+    {
+      "id": "browser_search_type",
+      "file": "browser_search_type.js",
+      "name": "Browser Search Type",
+      "category": "digital_social",
+      "aliases": [],
+      "tags": [
+        "browser",
+        "search",
+        "url",
+        "query",
+        "typing",
+        "web"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "analytical",
+        "calm"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "slide_in",
+      "defaultSfx": "mouse_click",
+      "defaultSize": [
+        720,
+        210
+      ],
+      "description": "Minimal dark browser address and search bar typing out a key investigative query character by character."
+    },
+    {
+      "id": "calendar_3d_flip",
+      "file": "calendar_3d_flip.js",
+      "name": "Calendar 3D Flip",
+      "category": "time_progression",
+      "aliases": [
+        "calendar"
+      ],
+      "tags": [
+        "calendar",
+        "date",
+        "flip",
+        "day",
+        "month",
+        "year",
+        "deadline"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "tension",
+        "calm"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "page_flip",
+      "defaultSize": [
+        260,
+        300
+      ],
+      "description": "Spiral-bound desk flip calendar featuring a true 3D hinged rotateX page peel between two dates."
+    },
+    {
+      "id": "candlestick_ticker",
+      "file": "candlestick_ticker.js",
+      "name": "Candlestick Ticker",
+      "category": "data_finance",
+      "aliases": [
+        "candlestick_chart"
+      ],
+      "tags": [
+        "crypto",
+        "stock",
+        "candles",
+        "chart",
+        "crash",
+        "market",
+        "trading"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "tension",
+        "reveal"
+      ],
+      "defaultDuration": 6.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        900,
+        520
+      ],
+      "description": "High-DPI progressive OHLC candlestick chart with animated marker ellipses and pop-in highlighter callout badges."
+    },
+    {
+      "id": "chat_thread_bubbles",
+      "file": "chat_thread_bubbles.js",
+      "name": "Chat Thread Bubbles",
+      "category": "digital_social",
+      "aliases": [],
+      "tags": [
+        "chat",
+        "dm",
+        "messages",
+        "slack",
+        "whatsapp",
+        "leak",
+        "conversation"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "tension",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "slide_in",
+      "defaultSfx": "mouse_click",
+      "defaultSize": [
+        520,
+        420
+      ],
+      "description": "Leaked messaging conversation revealing incoming and outgoing bubbles on staggered deterministic beats."
+    },
+    {
+      "id": "conveyor_loop",
+      "file": "conveyor_loop.js",
+      "name": "Conveyor Belt Loop",
+      "category": "systems_metaphors",
+      "aliases": [
+        "conveyor_belt"
+      ],
+      "tags": [
+        "conveyor",
+        "loop",
+        "carousel",
+        "cycle",
+        "system",
+        "luggage",
+        "flow"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "mystery",
+        "reveal"
+      ],
+      "defaultDuration": 7.0,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        1160,
+        560
+      ],
+      "description": "Stadium-shaped moving rubber carousel with dashed caution rail, riding luggage/coin/tag props, and optional center headline slam strip."
+    },
+    {
+      "id": "countdown_clock",
+      "file": "countdown_clock.js",
+      "name": "Countdown Clock",
+      "category": "time_progression",
+      "aliases": [],
+      "tags": [
+        "countdown",
+        "clock",
+        "deadline",
+        "urgency",
+        "hours",
+        "timer"
+      ],
+      "moodAffinity": [
+        "tension",
+        "mystery"
+      ],
+      "defaultDuration": 5.0,
+      "defaultEntry": "stamp",
+      "defaultSfx": "switch_click",
+      "defaultSize": [
+        480,
+        210
+      ],
+      "description": "Split-panel digital countdown board with pulsing crimson progress rail for deadline and crash beats."
+    },
+    {
+      "id": "die_cut_sticker_frame",
+      "file": "die_cut_sticker_frame.js",
+      "name": "Die-Cut Sticker / Prop",
+      "category": "stickers_props",
+      "aliases": [
+        "sticker"
+      ],
+      "tags": [
+        "sticker",
+        "prop",
+        "coin",
+        "mug",
+        "cash",
+        "suitcase",
+        "key",
+        "icon"
+      ],
+      "moodAffinity": [
+        "calm",
+        "analytical",
+        "reveal",
+        "mystery"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        300,
+        260
+      ],
+      "description": "Thick matte white die-cut tabletop prop supporting built-in SVG presets (chat_box, coffee_mug, cash_note, brand_token, eth_coin, usdt_coin, btc_coin, suitcase, key_fob) or custom user PNG/WebP/SVG files."
+    },
+    {
+      "id": "flow_transfer_nodes",
+      "file": "flow_transfer_nodes.js",
+      "name": "Flow Transfer Nodes",
+      "category": "systems_metaphors",
+      "aliases": [],
+      "tags": [
+        "flow",
+        "transfer",
+        "money",
+        "nodes",
+        "wallets",
+        "arc",
+        "crypto"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "mystery",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "coin_clink",
+      "defaultSize": [
+        740,
+        290
+      ],
+      "description": "Two dashed vault nodes launching spinning token discs across a parabolic transfer arc while live balances update."
+    },
+    {
+      "id": "fullbleed_video_cutaway",
+      "file": "fullbleed_video_cutaway.js",
+      "name": "Full-Bleed B-Roll Cutaway",
+      "category": "user_media",
+      "aliases": [],
+      "tags": [
+        "broll",
+        "cutaway",
+        "fullbleed",
+        "cinema",
+        "transition",
+        "caption"
+      ],
+      "moodAffinity": [
+        "calm",
+        "reveal",
+        "tension",
+        "mystery"
+      ],
+      "defaultDuration": 4.0,
+      "defaultEntry": "unroll",
+      "defaultSfx": "soft_whoosh",
+      "defaultSize": [
+        780,
+        440
+      ],
+      "description": "Cinema-grade full-bleed B-roll cutaway card with gradient scrim, subtle Ken Burns zoom, kicker, and bold headline caption."
+    },
+    {
+      "id": "index_card_stack",
+      "file": "index_card_stack.js",
+      "name": "Index Card Stack",
+      "category": "editorial_paper",
+      "aliases": [],
+      "tags": [
+        "stack",
+        "cards",
+        "list",
+        "points",
+        "rules",
+        "facts"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "calm",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "slide_in",
+      "defaultSfx": "page_flip",
+      "defaultSize": [
+        600,
+        380
+      ],
+      "description": "Fanned deck of lined archival index cards dealing into place one by one across the tabletop."
+    },
+    {
+      "id": "line_area_trend",
+      "file": "line_area_trend.js",
+      "name": "Line Area Trend",
+      "category": "data_finance",
+      "aliases": [],
+      "tags": [
+        "line",
+        "trend",
+        "area",
+        "graph",
+        "growth",
+        "crash",
+        "metric"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "tension",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "unroll",
+      "defaultSfx": "marker_swipe",
+      "defaultSize": [
+        780,
+        410
+      ],
+      "description": "High-DPI progressive line-and-area graph sweeping left to right with a glowing leading marker dot and endpoint readout."
+    },
+    {
+      "id": "missing_rung_ladder",
+      "file": "missing_rung_ladder.js",
+      "name": "Missing Rung Ladder",
+      "category": "systems_metaphors",
+      "aliases": [],
+      "tags": [
+        "ladder",
+        "gap",
+        "missing",
+        "career",
+        "ai",
+        "metaphor",
+        "steps"
+      ],
+      "moodAffinity": [
+        "reveal",
+        "tension",
+        "analytical"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "unroll",
+      "defaultSfx": "stamp_hit",
+      "defaultSize": [
+        460,
+        440
+      ],
+      "description": "Visual career or process ladder where a critical middle rung cracks and drops out on cue."
+    },
+    {
+      "id": "news_clipping_highlight",
+      "file": "news_clipping_highlight.js",
+      "name": "News Clipping Highlight",
+      "category": "editorial_paper",
+      "aliases": [
+        "clipping"
+      ],
+      "tags": [
+        "news",
+        "article",
+        "quote",
+        "highlighter",
+        "source",
+        "press"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "analytical",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "tape_down",
+      "defaultSfx": "marker_swipe",
+      "defaultSize": [
+        700,
+        290
+      ],
+      "description": "Editorial newspaper excerpt with source masthead and animated sweeping highlighter bar across key phrases."
+    },
+    {
+      "id": "notification_stack",
+      "file": "notification_stack.js",
+      "name": "Notification Stack",
+      "category": "digital_social",
+      "aliases": [],
+      "tags": [
+        "alerts",
+        "notifications",
+        "push",
+        "breaking",
+        "panic",
+        "phone"
+      ],
+      "moodAffinity": [
+        "tension",
+        "reveal"
+      ],
+      "defaultDuration": 5.0,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "mouse_click",
+      "defaultSize": [
+        520,
+        340
+      ],
+      "description": "Cascading stack of dark lock-screen push alerts sliding down to visualize breaking news or rapid panic."
+    },
+    {
+      "id": "pin_callout_marker",
+      "file": "pin_callout_marker.js",
+      "name": "Pin Callout Marker",
+      "category": "connectors_callouts",
+      "aliases": [],
+      "tags": [
+        "pin",
+        "callout",
+        "marker",
+        "location",
+        "map",
+        "annotation"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "analytical",
+        "reveal"
+      ],
+      "defaultDuration": 4.0,
+      "defaultEntry": "stamp",
+      "defaultSfx": "mouse_click",
+      "defaultSize": [
+        300,
+        150
+      ],
+      "description": "Sharp target beacon pin emitting concentric pulse rings paired with a crisp dark callout tag."
+    },
+    {
+      "id": "price_tag_drop",
+      "file": "price_tag_drop.js",
+      "name": "Price Tag Drop",
+      "category": "data_finance",
+      "aliases": [
+        "price_tag"
+      ],
+      "tags": [
+        "price",
+        "tag",
+        "cost",
+        "fee",
+        "money",
+        "label",
+        "shipping"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "reveal",
+        "tension"
+      ],
+      "defaultDuration": 4.0,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "paper_slap",
+      "defaultSize": [
+        360,
+        175
+      ],
+      "description": "Angled die-cut shipping tag with metal eyelet, optional twine string, crisp tabular valuation, and paper texture."
+    },
+    {
+      "id": "radar_pulse_rings",
+      "file": "radar_pulse_rings.js",
+      "name": "Radar Pulse Rings",
+      "category": "systems_metaphors",
+      "aliases": [],
+      "tags": [
+        "radar",
+        "pulse",
+        "rings",
+        "scan",
+        "signal",
+        "alert",
+        "sonar"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "tension"
+      ],
+      "defaultDuration": 5.0,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "soft_whoosh",
+      "defaultSize": [
+        340,
+        340
+      ],
+      "description": "Sweeping investigative radar scope emitting concentric crimson sonar rings around a detected anomaly."
+    },
+    {
+      "id": "ratio_split_meter",
+      "file": "ratio_split_meter.js",
+      "name": "Ratio Split Meter",
+      "category": "data_finance",
+      "aliases": [],
+      "tags": [
+        "ratio",
+        "split",
+        "percent",
+        "meter",
+        "share",
+        "vs",
+        "contrast"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "reveal"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "slide_in",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        680,
+        210
+      ],
+      "description": "Dual-segment tug-of-war proportion bar splitting cleanly to contrast two competing numbers or shares."
+    },
+    {
+      "id": "red_string_pin_link",
+      "file": "red_string_pin_link.js",
+      "name": "Red String Pin Link",
+      "category": "connectors_callouts",
+      "aliases": [],
+      "tags": [
+        "string",
+        "evidence",
+        "detective",
+        "link",
+        "connection",
+        "pins"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "reveal"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "tape_rip",
+      "defaultSize": [
+        520,
+        220
+      ],
+      "description": "Two glossy pushpins linked by taut sagging crimson evidence string drawing smoothly from pin A to pin B."
+    },
+    {
+      "id": "redacted_file_reveal",
+      "file": "redacted_file_reveal.js",
+      "name": "Redacted File Reveal",
+      "category": "editorial_paper",
+      "aliases": [],
+      "tags": [
+        "redacted",
+        "classified",
+        "leak",
+        "secret",
+        "document",
+        "declassify"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "reveal",
+        "tension"
+      ],
+      "defaultDuration": 5.0,
+      "defaultEntry": "unroll",
+      "defaultSfx": "tape_rip",
+      "defaultSize": [
+        680,
+        390
+      ],
+      "description": "Classified dossier page with black censor bars that peel back cleanly on cue to expose hidden names or amounts."
+    },
+    {
+      "id": "screenshot_evidence_card",
+      "file": "screenshot_evidence_card.js",
+      "name": "Screenshot Evidence Card",
+      "category": "user_media",
+      "aliases": [],
+      "tags": [
+        "screenshot",
+        "image",
+        "photo",
+        "evidence",
+        "document",
+        "media"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "analytical",
+        "reveal",
+        "calm"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "tape_down",
+      "defaultSfx": "paper_slap",
+      "defaultSize": [
+        740,
+        440
+      ],
+      "description": "Grounded evidence frame displaying user-supplied images/screenshots from media/ with optional caption and graceful typographic fallback."
+    },
+    {
+      "id": "spotlight_focus_dim",
+      "file": "spotlight_focus_dim.js",
+      "name": "Spotlight Focus Dim",
+      "category": "connectors_callouts",
+      "aliases": [],
+      "tags": [
+        "spotlight",
+        "focus",
+        "dim",
+        "highlight",
+        "zoom",
+        "circle"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "reveal",
+        "tension"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "soft_whoosh",
+      "defaultSize": [
+        460,
+        320
+      ],
+      "description": "Framing spotlight aperture with glowing corner reticles drawing viewer focus straight onto a key card or detail."
+    },
+    {
+      "id": "stamp_seal_badge",
+      "file": "stamp_seal_badge.js",
+      "name": "Stamp Seal Badge",
+      "category": "editorial_paper",
+      "aliases": [],
+      "tags": [
+        "stamp",
+        "verified",
+        "denied",
+        "approved",
+        "seal",
+        "verdict"
+      ],
+      "moodAffinity": [
+        "reveal",
+        "tension",
+        "analytical"
+      ],
+      "defaultDuration": 3.5,
+      "defaultEntry": "stamp",
+      "defaultSfx": "stamp_hit",
+      "defaultSize": [
+        420,
+        170
+      ],
+      "description": "Heavy double-bordered rubber ink stamp with distressed speckling slamming down to deliver a verdict."
+    },
+    {
+      "id": "stat_odometer_counter",
+      "file": "stat_odometer_counter.js",
+      "name": "Stat Odometer Counter",
+      "category": "data_finance",
+      "aliases": [
+        "counter"
+      ],
+      "tags": [
+        "number",
+        "money",
+        "counter",
+        "stat",
+        "odometer",
+        "kpi",
+        "currency"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "reveal",
+        "tension"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        540,
+        230
+      ],
+      "description": "Torn-paper tabular rolling counter interpolating smoothly across multi-keyframe numeric trajectories with subtle odometer jitter."
+    },
+    {
+      "id": "sticky_note_pin",
+      "file": "sticky_note_pin.js",
+      "name": "Sticky Note Pin",
+      "category": "editorial_paper",
+      "aliases": [],
+      "tags": [
+        "note",
+        "sticky",
+        "pin",
+        "memo",
+        "reminder",
+        "clue"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "calm",
+        "analytical"
+      ],
+      "defaultDuration": 4.0,
+      "defaultEntry": "tape_down",
+      "defaultSfx": "paper_slap",
+      "defaultSize": [
+        340,
+        340
+      ],
+      "description": "Tactile pinned desk note with glossy pushpin, subtle bottom curl shade, and handwritten-style annotation layout."
+    },
+    {
+      "id": "stopwatch_precision",
+      "file": "stopwatch_precision.js",
+      "name": "Stopwatch Precision",
+      "category": "time_progression",
+      "aliases": [
+        "stopwatch"
+      ],
+      "tags": [
+        "stopwatch",
+        "timer",
+        "elapsed",
+        "seconds",
+        "speed",
+        "window"
+      ],
+      "moodAffinity": [
+        "tension",
+        "analytical"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        300,
+        330
+      ],
+      "description": "Analog mechanical stopwatch with sweeping crimson wedge, ticking dial marks, and live digital seconds readout."
+    },
+    {
+      "id": "tabletop_video_card",
+      "file": "tabletop_video_card.js",
+      "name": "Tabletop Video Card",
+      "category": "user_media",
+      "aliases": [],
+      "tags": [
+        "video",
+        "clip",
+        "mp4",
+        "broll",
+        "footage",
+        "media"
+      ],
+      "moodAffinity": [
+        "reveal",
+        "tension",
+        "calm"
+      ],
+      "defaultDuration": 6.0,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        780,
+        460
+      ],
+      "description": "Pinned archival monitor frame playing deterministic seek-locked CFR 60fps video clips from media/ with graceful fallback."
+    },
+    {
+      "id": "terminal_autonomous_cursor",
+      "file": "terminal_autonomous_cursor.js",
+      "name": "Terminal Autonomous Cursor",
+      "category": "digital_social",
+      "aliases": [
+        "terminal_card"
+      ],
+      "tags": [
+        "terminal",
+        "code",
+        "cursor",
+        "agent",
+        "checklist",
+        "process"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "tension",
+        "reveal"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        630,
+        460
+      ],
+      "description": "Dark glowing process terminal with autonomous crimson pointer clicking through timed execution pills."
+    },
+    {
+      "id": "timeline_ribbon_scrub",
+      "file": "timeline_ribbon_scrub.js",
+      "name": "Timeline Ribbon Scrub",
+      "category": "time_progression",
+      "aliases": [],
+      "tags": [
+        "timeline",
+        "history",
+        "sequence",
+        "dates",
+        "milestones",
+        "chronology"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "calm",
+        "mystery"
+      ],
+      "defaultDuration": 6.0,
+      "defaultEntry": "unroll",
+      "defaultSfx": "soft_whoosh",
+      "defaultSize": [
+        960,
+        260
+      ],
+      "description": "Horizontal investigative timeline rail lighting up dated milestone pins sequentially with a crisp crimson playhead."
+    },
+    {
+      "id": "toggle_switch_panel",
+      "file": "toggle_switch_panel.js",
+      "name": "Toggle Switch Panel",
+      "category": "systems_metaphors",
+      "aliases": [
+        "switch"
+      ],
+      "tags": [
+        "switch",
+        "toggle",
+        "on",
+        "off",
+        "control",
+        "decision",
+        "trigger"
+      ],
+      "moodAffinity": [
+        "tension",
+        "reveal",
+        "analytical"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "switch_click",
+      "defaultSize": [
+        250,
+        310
+      ],
+      "description": "Screwed-down mechanical rocker wall switch plate flipping smoothly from OFF to ON with glowing LED indicator."
+    },
+    {
+      "id": "torn_paper_headline",
+      "file": "torn_paper_headline.js",
+      "name": "Torn Paper Headline",
+      "category": "editorial_paper",
+      "aliases": [
+        "torn_paper"
+      ],
+      "tags": [
+        "headline",
+        "paper",
+        "chapter",
+        "title",
+        "torn"
+      ],
+      "moodAffinity": [
+        "reveal",
+        "tension",
+        "analytical",
+        "calm"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "paper_slap",
+      "defaultSize": [
+        680,
+        260
+      ],
+      "description": "Seeded jagged torn-paper editorial card with kicker, high-impact display headline, subline, and multiply paper grain."
+    },
+    {
+      "id": "tweet_social_card",
+      "file": "tweet_social_card.js",
+      "name": "Tweet / Social Card",
+      "category": "digital_social",
+      "aliases": [],
+      "tags": [
+        "tweet",
+        "social",
+        "x",
+        "post",
+        "quote",
+        "viral",
+        "screenshot"
+      ],
+      "moodAffinity": [
+        "mystery",
+        "reveal",
+        "tension",
+        "calm"
+      ],
+      "defaultDuration": 5.0,
+      "defaultEntry": "z_drop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        640,
+        290
+      ],
+      "description": "Crisp dark social post card with monogram avatar, verified badge, timestamp, and engagement metrics."
+    },
+    {
+      "id": "underlay_connector_path",
+      "file": "underlay_connector_path.js",
+      "name": "Underlay Connector Path",
+      "category": "connectors_callouts",
+      "aliases": [],
+      "tags": [
+        "path",
+        "line",
+        "connector",
+        "branch",
+        "graph",
+        "link"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "calm"
+      ],
+      "defaultDuration": 4.5,
+      "defaultEntry": "unroll",
+      "defaultSfx": "marker_swipe",
+      "defaultSize": [
+        540,
+        200
+      ],
+      "description": "Clean multi-stop orthogonal subway connector line routing across the tabletop with glowing active stop nodes."
+    },
+    {
+      "id": "vector_route_arrow",
+      "file": "vector_route_arrow.js",
+      "name": "Vector Route Arrow",
+      "category": "connectors_callouts",
+      "aliases": [],
+      "tags": [
+        "arrow",
+        "direction",
+        "route",
+        "pointer",
+        "curve",
+        "flow"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "reveal",
+        "tension"
+      ],
+      "defaultDuration": 3.5,
+      "defaultEntry": "unroll",
+      "defaultSfx": "marker_swipe",
+      "defaultSize": [
+        520,
+        180
+      ],
+      "description": "Curved hand-drafted SVG arrow with animated stroke draw and directional head pointing between two beats."
+    },
+    {
+      "id": "wallet_slot",
+      "file": "wallet_slot.js",
+      "name": "Wallet Slot Node",
+      "category": "systems_metaphors",
+      "aliases": [],
+      "tags": [
+        "wallet",
+        "slot",
+        "vault",
+        "account",
+        "balance",
+        "node"
+      ],
+      "moodAffinity": [
+        "analytical",
+        "mystery"
+      ],
+      "defaultDuration": 5.5,
+      "defaultEntry": "pop",
+      "defaultSfx": "card_thud",
+      "defaultSize": [
+        290,
+        185
+      ],
+      "description": "Dashed metallic drop zone displaying a live animated account or wallet balance for chapter transfer choreography."
+    }
+  ],
+  "roadmapPlannedCount": 68
+}

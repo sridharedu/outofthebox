@@ -1,5 +1,7 @@
-/* TabletopX pure-time scene renderer with active-window culling, lazy bend strips,
- * wallet-to-wallet token jumps, B-roll cutaways, and Studio live integration.
+/* TabletopX pure-time plugin-driven scene renderer.
+ * Every item mounts/updates through window.TabletopPlugins (zero hardcoded switch).
+ * window.__renderFrame() returns a Promise that resolves only after fonts,
+ * images, and active <video> elements finish seeking for frame-accurate capture.
  */
 (() => {
   "use strict";
@@ -7,6 +9,8 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const M = window.TabletopMotion;
   const C = window.TabletopComponents;
+  const P = window.TabletopPlugins;
+  const T = window.TabletopThemes;
 
   const getEls = () => ({
     viewport: document.querySelector("#viewport"),
@@ -86,21 +90,47 @@
     return { layer, strips };
   }
 
-  function defaultDimensions(item) {
-    switch (item.type) {
-      case "terminal_card": return [620, 470];
-      case "sticker": return [340, 280];
-      case "clipping": return [680, 280];
-      case "price_tag": return [340, 175];
-      case "counter": return [520, 240];
-      case "calendar": return [260, 300];
-      case "stopwatch": return [280, 310];
-      case "switch": return [240, 300];
-      case "wallet_slot": return [280, 200];
-      case "candlestick_chart": return [840, 490];
-      case "conveyor_belt": return [1160, 560];
-      default: return [580, 250];
+  function waitForVideoSeek(video, targetTime, timeoutMs = 4000) {
+    if (!video || video.readyState === 0) {
+      return new Promise((resolve) => {
+        if (!video) return resolve();
+        const done = () => {
+          video.removeEventListener("loadedmetadata", onMeta);
+          clearTimeout(timer);
+          resolve();
+        };
+        const onMeta = () => {
+          waitForVideoSeek(video, targetTime, timeoutMs).then(resolve);
+          video.removeEventListener("loadedmetadata", onMeta);
+          clearTimeout(timer);
+        };
+        const timer = setTimeout(done, timeoutMs);
+        video.addEventListener("loadedmetadata", onMeta, { once: true });
+      });
     }
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : targetTime;
+    const clamped = Math.max(0, Math.min(dur - 0.001, targetTime));
+    if (Math.abs(video.currentTime - clamped) <= 0.012 && video.readyState >= 2) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        video.removeEventListener("seeked", onSeeked);
+        resolve();
+      }, timeoutMs);
+      const onSeeked = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      video.addEventListener("seeked", onSeeked, { once: true });
+      try {
+        video.currentTime = clamped;
+      } catch {
+        clearTimeout(timer);
+        video.removeEventListener("seeked", onSeeked);
+        resolve();
+      }
+    });
   }
 
   class TabletopRenderer {
@@ -119,7 +149,7 @@
       this.stats = { totalItems: this.items.length, mountedItems: 0, culledItems: 0, activeBendPools: 0 };
 
       this.clearLayers();
-      this.applyTheme();
+      this.applyTheme(this.storyboard.theme);
       this.buildUnderlays();
       this.prepareItemEntries();
       this.buildTransfers();
@@ -129,58 +159,49 @@
     }
 
     clearLayers() {
-      this.els.underlayLayer.replaceChildren();
-      this.els.itemLayer.replaceChildren();
-      this.els.transferLayer.replaceChildren();
-      this.els.cutawayLayer.replaceChildren();
+      this.els.underlayLayer?.replaceChildren();
+      this.els.itemLayer?.replaceChildren();
+      this.els.transferLayer?.replaceChildren();
+      this.els.cutawayLayer?.replaceChildren();
       this.itemStates.clear();
       this.underlayNodes.clear();
       this.transferNodes = [];
       this.cutawayNodes = [];
     }
 
-    applyTheme() {
+    applyTheme(themeOverride) {
       const meta = this.storyboard.meta || {};
-      const theme = this.storyboard.theme || {};
       const width = num(meta.width, 1920);
       const height = num(meta.height, 1080);
       const ww = num(meta.world_width, 8000);
       const wh = num(meta.world_height, 4000);
-      this.els.viewport.style.width = `${width}px`;
-      this.els.viewport.style.height = `${height}px`;
-      this.els.world.style.width = `${ww}px`;
-      this.els.world.style.height = `${wh}px`;
+      if (this.els.viewport) {
+        this.els.viewport.style.width = `${width}px`;
+        this.els.viewport.style.height = `${height}px`;
+      }
+      if (this.els.world) {
+        this.els.world.style.width = `${ww}px`;
+        this.els.world.style.height = `${wh}px`;
+      }
       for (const layer of [this.els.tableLayer, this.els.underlayLayer, this.els.itemLayer, this.els.transferLayer]) {
         if (!layer) continue;
         layer.style.width = `${ww}px`;
         layer.style.height = `${wh}px`;
       }
-      this.els.underlayLayer.setAttribute("viewBox", `0 0 ${ww} ${wh}`);
+      this.els.underlayLayer?.setAttribute("viewBox", `0 0 ${ww} ${wh}`);
       const root = manualMode ? this.els.viewport : document.documentElement;
-      const map = [
-        ["table_base", "--table-base"],
-        ["table_spotlight", "--table-spotlight"],
-        ["grid_line", "--grid-line"],
-        ["paper_light", "--paper-light"],
-        ["paper_dark", "--paper-dark"],
-        ["accent_crimson", "--crimson"],
-        ["accent_glow", "--crimson-glow"],
-        ["accent_amber", "--amber"],
-        ["ink_dark", "--ink-dark"],
-        ["ink_light", "--ink-light"],
-        ["silver_ghost", "--silver-ghost"],
-      ];
-      for (const [k, tok] of map) {
-        if (theme[k]) root.style.setProperty(tok, theme[k]);
+      if (T && typeof T.applyTheme === "function") {
+        this.activeTheme = T.applyTheme(root, themeOverride || this.storyboard.theme);
       }
       if (this.els.watermark) this.els.watermark.textContent = meta.watermark || "";
     }
 
     buildUnderlays() {
       const underlayLayer = this.els.underlayLayer;
+      if (!underlayLayer) return;
       const defs = svgEl("defs");
       const marker = svgEl("marker", { id: "arrowHead", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 11, markerHeight: 11, orient: "auto-start-reverse" });
-      marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#D82937" }));
+      marker.appendChild(svgEl("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: this.activeTheme?.accent_crimson || "#E11D2E" }));
       defs.appendChild(marker);
       underlayLayer.appendChild(defs);
 
@@ -189,7 +210,7 @@
           const path = svgEl("path", {
             d: u.d || "",
             fill: "none",
-            stroke: u.color || "#D82937",
+            stroke: u.color || this.activeTheme?.accent_crimson || "#E11D2E",
             "stroke-width": num(u.stroke_width, 7),
             "stroke-linecap": "round",
             "stroke-linejoin": "round",
@@ -214,7 +235,7 @@
           const nodes = [];
           const count = Math.max(1, Math.floor(num(u.count, 3)));
           for (let i = 0; i < count; i++) {
-            const c = svgEl("circle", { cx: num(u.x), cy: num(u.y), r: 0, fill: "none", stroke: u.color || "#D9A936", "stroke-width": 6 });
+            const c = svgEl("circle", { cx: num(u.x), cy: num(u.y), r: 0, fill: "none", stroke: u.color || this.activeTheme?.accent_amber || "#D0D4DC", "stroke-width": 6 });
             g.appendChild(c);
             nodes.push(c);
           }
@@ -232,11 +253,13 @@
       }));
       sorted.sort((a, b) => a.landAt - b.landAt || num(a.item.z_index, 10) - num(b.item.z_index, 10) || a.sourceIndex - b.sourceIndex);
       sorted.forEach((entry, stackIndex) => {
-        const [dw, dh] = defaultDimensions(entry.item);
+        const plugin = P ? P.get(entry.item.type) : null;
+        const [dw, dh] = plugin && Array.isArray(plugin.defaultSize) ? plugin.defaultSize : [580, 250];
         const width = num(entry.item.width, dw);
         const height = num(entry.item.height, dh);
         this.itemStates.set(entry.item.id, {
           data: entry.item,
+          plugin,
           width,
           height,
           stackIndex,
@@ -245,10 +268,10 @@
           node: null,
           body: null,
           shadow: null,
-          controller: null,
+          pluginState: null,
           bendLayer: null,
           bendStrips: [],
-          bendable: entry.item.type === "torn_paper" || entry.item.type === "clipping",
+          bendable: Boolean(plugin ? plugin.bendable : (entry.item.type === "torn_paper" || entry.item.type === "clipping")),
         });
       });
     }
@@ -256,7 +279,7 @@
     mountItem(state) {
       if (state.mounted) return;
       const item = state.data;
-      const { width, height } = state;
+      const { width, height, plugin } = state;
 
       const pair = document.createElement("div");
       pair.className = "item-pair";
@@ -267,60 +290,41 @@
       pair.style.top = `${num(item.y) - height / 2}px`;
 
       const wrapper = document.createElement("div");
-      wrapper.className = `item item-${item.type}${state.bendable ? " item-has-bend" : ""}`;
+      const pluginCls = plugin ? `item-${plugin.id}` : `item-${item.type}`;
+      wrapper.className = `item ${pluginCls}${state.bendable ? " item-has-bend" : ""}`;
       wrapper.dataset.itemId = item.id;
       wrapper.style.width = `${width}px`;
       wrapper.style.height = `${height}px`;
       wrapper.style.left = "0px";
       wrapper.style.top = "0px";
 
-      let body;
-      let controller = null;
-      if (item.type === "torn_paper") body = C.createPaperItem(item, width, height);
-      else if (item.type === "sticker") body = C.createSticker(item, width, height, this.baseUrl);
-      else if (item.type === "clipping") body = C.createClipping(item, width, height);
-      else if (item.type === "terminal_card") {
-        controller = C.createTerminal(item, width, height);
-        body = controller.node;
-      } else if (item.type === "price_tag") {
-        controller = C.createPriceTag(item);
-        body = controller.node;
-      } else if (item.type === "counter") {
-        controller = C.createCounter(item, width, height);
-        body = controller.node;
-      } else if (item.type === "calendar") {
-        controller = C.createCalendar(item);
-        body = controller.node;
-      } else if (item.type === "stopwatch") {
-        controller = C.createStopwatch(item);
-        body = controller.node;
-      } else if (item.type === "switch") {
-        controller = C.createSwitch(item);
-        body = controller.node;
-      } else if (item.type === "wallet_slot") {
-        controller = C.createWalletSlot(item);
-        body = controller.node;
-      } else if (item.type === "candlestick_chart") {
-        controller = C.createCandlestickChart(item, width, height);
-        body = controller.node;
-      } else if (item.type === "conveyor_belt") {
-        controller = C.createConveyorBelt(item, width, height);
-        body = controller.node;
+      const ctx = {
+        item,
+        width,
+        height,
+        baseUrl: this.baseUrl,
+        theme: this.activeTheme,
+      };
+
+      let pluginState = null;
+      let body = null;
+      if (plugin && typeof plugin.mount === "function") {
+        pluginState = plugin.mount(ctx);
+        body = pluginState && pluginState.node ? pluginState.node : pluginState;
       } else {
+        // Fallback safety card if an unknown plugin type slips in
         body = C.createPaperItem({ ...item, headline: item.headline || item.type }, width, height);
       }
-
       wrapper.appendChild(body);
 
-      // Separate contact shadow matching the object footprint (skip for wallet slots & conveyor which render their own).
-      const noShadow = item.type === "wallet_slot" || item.type === "conveyor_belt";
+      const noShadow = Boolean(plugin && plugin.hasOwnShadow);
       const shadow = document.createElement("div");
       shadow.className = "item-shadow";
       shadow.setAttribute("aria-hidden", "true");
-      if (!noShadow) {
+      if (!noShadow && body) {
         const clone = body.cloneNode(true);
         clone.classList.add("shadow-shape");
-        clone.querySelectorAll(".terminal-cursor, .tag-twine, .chart-badge").forEach((n) => n.remove());
+        clone.querySelectorAll(".terminal-cursor, .tag-twine, .chart-badge, .tape-strip, .sticky-pin").forEach((n) => n.remove());
         clone.querySelectorAll("[data-hl]").forEach((n) => n.removeAttribute("data-hl"));
         shadow.appendChild(clone);
       }
@@ -331,7 +335,7 @@
       state.node = wrapper;
       state.body = body;
       state.shadow = shadow;
-      state.controller = controller;
+      state.pluginState = pluginState;
       state.mounted = true;
     }
 
@@ -342,7 +346,7 @@
       state.node = null;
       state.body = null;
       state.shadow = null;
-      state.controller = null;
+      state.pluginState = null;
       state.bendLayer = null;
       state.bendStrips = [];
       state.mounted = false;
@@ -400,9 +404,7 @@
         } else {
           frame.classList.add("cutaway-fallback");
         }
-        const scrim = document.createElement("div");
-        scrim.className = "cutaway-scrim";
-        frame.appendChild(scrim);
+        frame.appendChild(Object.assign(document.createElement("div"), { className: "cutaway-scrim" }));
         if (cw.caption || cw.kicker) {
           const cap = document.createElement("div");
           cap.className = "cutaway-caption";
@@ -450,12 +452,12 @@
       if (p.landed) {
         const moved = M.applyMoves(data, t);
         ip = { ...ip, x: moved.x, y: moved.y, rz: moved.rz };
-        sp = { ...sp, x: moved.x + 4, y: moved.y + 6, rz: moved.rz };
+        sp = { ...sp, x: moved.x + 4, y: moved.y + 8, rz: moved.rz };
       }
       if (data.ride) {
         const rp = M.ride(data.ride, t, num(data.ride.offset));
         ip = { ...ip, x: rp.x, y: rp.y, rz: rp.rz };
-        sp = { ...sp, x: rp.x + 4, y: rp.y + 6, rz: rp.rz };
+        sp = { ...sp, x: rp.x + 4, y: rp.y + 8, rz: rp.rz };
       }
 
       const baseX = num(data.x);
@@ -467,13 +469,11 @@
       state.node.style.transform = `translate3d(${(ip.x - baseX + ex.dx).toFixed(2)}px,${(ip.y - baseY + ex.dy).toFixed(2)}px,0) perspective(1400px) rotateX(${num(ip.rx).toFixed(2)}deg) rotateY(${num(ip.ry).toFixed(2)}deg) rotateZ(${num(ip.rz).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
 
       state.shadow.style.opacity = (sp.opacity * ex.alpha).toFixed(3);
-      // Avoid expensive CSS blur repaint when landed & flat
       state.shadow.style.filter = p.landed ? "blur(5px)" : `blur(${num(sp.blur, 6).toFixed(1)}px)`;
       state.shadow.style.transform = `translate3d(${(sp.x - baseX + ex.dx).toFixed(2)}px,${(sp.y - baseY + ex.dy).toFixed(2)}px,0) rotateZ(${num(sp.rz).toFixed(2)}deg) scale(${(num(sp.scale, 1) * ex.scale).toFixed(4)})`;
 
       state.pair.style.zIndex = String(p.landed ? state.stackIndex + 10 : 100000 + state.stackIndex + 1);
 
-      // Lazy bend-strip pool: allocate ONLY while actually bending in mid-air
       if (state.bendable) {
         const bending = p.visible && !p.landed && Math.abs(num(ip.bend)) > 0.25;
         if (bending) {
@@ -489,41 +489,12 @@
         }
       }
 
-      if (data.type === "terminal_card" && state.controller) {
-        this.updateTerminal(state.controller, data, t);
-      } else if (state.controller && typeof state.controller.update === "function") {
-        state.controller.update(t);
-      }
-    }
-
-    updateTerminal(ctrl, data, t) {
-      const path = data.cursor_path || [];
-      if (!path.length || t < num(path[0].t)) {
-        ctrl.cursor.style.opacity = "0";
-      } else {
-        let a = path[0];
-        let b = a;
-        for (let i = 0; i < path.length - 1; i++) {
-          if (t >= num(path[i].t) && t <= num(path[i + 1].t)) {
-            a = path[i];
-            b = path[i + 1];
-            break;
-          }
-          if (t > num(path[i + 1].t)) a = b = path[i + 1];
-        }
-        const span = Math.max(1e-9, num(b.t) - num(a.t));
-        const u = a === b ? 0 : M.outCubic((t - num(a.t)) / span);
-        let pulse = 1;
-        for (const pt of path) {
-          if (pt.click) pulse = Math.min(pulse, 1 - 0.18 * clamp(1 - Math.abs(t - num(pt.t)) / 0.12));
-        }
-        ctrl.cursor.style.opacity = "1";
-        ctrl.cursor.style.left = `${lerp(num(a.x), num(b.x), u).toFixed(1)}px`;
-        ctrl.cursor.style.top = `${lerp(num(a.y), num(b.y), u).toFixed(1)}px`;
-        ctrl.cursor.style.transform = `scale(${pulse.toFixed(3)})`;
-      }
-      for (const pill of ctrl.pills) {
-        pill.classList.toggle("active", t >= num(pill.dataset.activateAt));
+      if (state.plugin && typeof state.plugin.update === "function" && state.pluginState) {
+        state.plugin.update(
+          { item: data, width: state.width, height: state.height, baseUrl: this.baseUrl, theme: this.activeTheme },
+          t,
+          state.pluginState
+        );
       }
     }
 
@@ -552,7 +523,7 @@
         const prog = M.outCubic(clamp((t - num(act.enter_at)) / Math.max(0.001, num(act.duration, 0.35))));
         document.querySelectorAll(`[data-hl="${safeId(act.target_id)}"]`).forEach((el) => {
           el.style.setProperty("--highlight-progress", String(prog));
-          el.style.setProperty("--highlight-color", act.color || "rgba(217,169,54,0.5)");
+          el.style.setProperty("--highlight-color", act.color || "rgba(225,29,46,0.34)");
         });
       }
     }
@@ -592,7 +563,7 @@
           cw.media.style.transform = `scale(${zoom.toFixed(4)})`;
           if (cw.media.tagName === "VIDEO") {
             const target = Math.max(0, t - s);
-            if (Math.abs(cw.media.currentTime - target) > 0.12) {
+            if (Math.abs(cw.media.currentTime - target) > 0.08) {
               try { cw.media.currentTime = target; } catch {}
             }
           }
@@ -606,7 +577,9 @@
       const vh = num(this.storyboard.meta?.height, 1080);
       const cam = M.cameraAt(this.storyboard.camera, t, this.enableDrift);
 
-      this.els.world.style.transform = `translate3d(${vw / 2}px,${vh / 2}px,0) scale(${cam.zoom.toFixed(4)}) rotateZ(${cam.rotateZ.toFixed(3)}deg) translate3d(${(-cam.x).toFixed(2)}px,${(-cam.y).toFixed(2)}px,0)`;
+      if (this.els.world) {
+        this.els.world.style.transform = `translate3d(${vw / 2}px,${vh / 2}px,0) scale(${cam.zoom.toFixed(4)}) rotateZ(${cam.rotateZ.toFixed(3)}deg) translate3d(${(-cam.x).toFixed(2)}px,${(-cam.y).toFixed(2)}px,0)`;
+      }
 
       let mounted = 0;
       let culled = 0;
@@ -637,6 +610,32 @@
       this.updateTransfers(t);
       this.updateCutaways(t);
     }
+
+    // Async frame barrier for Playwright deterministic capture
+    async renderAtAsync(t) {
+      this.renderAt(t);
+      const waits = [];
+      if (document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
+      for (const state of this.itemStates.values()) {
+        if (!state.mounted || !state.node) continue;
+        state.node.querySelectorAll("img").forEach((img) => {
+          if (!img.complete) waits.push(img.decode().catch(() => undefined));
+        });
+        state.node.querySelectorAll("video").forEach((vid) => {
+          const offset = Math.max(0, t - num(state.data.enter_at, 0));
+          waits.push(waitForVideoSeek(vid, offset));
+        });
+      }
+      for (const cw of this.cutawayNodes) {
+        const s = num(cw.data.start_at);
+        const e = num(cw.data.end_at, s + 3);
+        const fade = Math.max(0.15, num(cw.data.transition, 0.35));
+        if (t >= s - fade && t <= e + fade && cw.media && cw.media.tagName === "VIDEO") {
+          waits.push(waitForVideoSeek(cw.media, Math.max(0, t - s)));
+        }
+      }
+      if (waits.length) await Promise.all(waits);
+    }
   }
 
   window.TabletopEngine = { TabletopRenderer };
@@ -654,9 +653,9 @@
     window.__assetsReady = true;
     window.__tabletopxRenderer = currentRenderer;
     window.__tabletopxStats = () => currentRenderer.stats;
-    window.__renderFrame = (frameIndex, fps) => {
+    window.__renderFrame = async (frameIndex, fps) => {
       const rate = num(fps, currentFps);
-      currentRenderer.renderAt(Math.max(0, Math.floor(num(frameIndex))) / rate);
+      await currentRenderer.renderAtAsync(Math.max(0, Math.floor(num(frameIndex))) / rate);
     };
     window.__renderTime = (t) => {
       currentRenderer.renderAt(clamp(num(t), 0, currentDuration));
@@ -676,14 +675,9 @@
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: "tabletopx:ready", duration: compiled.meta.duration, fps: compiled.meta.fps, stats: currentRenderer.stats }, "*");
     }
-    // Decode any image assets asynchronously without blocking initial stage paint
-    Promise.all(
-      Array.from(document.querySelectorAll("img"), (img) => img.decode().catch(() => undefined))
-    ).catch(() => undefined);
     return compiled;
   }
 
-  // Listen for live commands from TabletopX Studio parent shell
   window.addEventListener("message", async (ev) => {
     const msg = ev.data || {};
     if (!msg || typeof msg.type !== "string") return;
@@ -691,6 +685,9 @@
       currentRenderer.renderAt(clamp(num(msg.time), 0, currentDuration));
     } else if (msg.type === "tabletopx:setDrift" && currentRenderer) {
       currentRenderer.enableDrift = Boolean(msg.enabled);
+      currentRenderer.renderAt(currentRenderer.lastTime);
+    } else if (msg.type === "tabletopx:setTheme" && currentRenderer) {
+      currentRenderer.applyTheme(msg.theme);
       currentRenderer.renderAt(currentRenderer.lastTime);
     } else if (msg.type === "tabletopx:updateEpisode" && msg.episode) {
       const prevTime = currentRenderer ? currentRenderer.lastTime : 0;

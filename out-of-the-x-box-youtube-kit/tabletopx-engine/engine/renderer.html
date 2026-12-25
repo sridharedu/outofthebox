@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>TabletopX Renderer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +15,7 @@
     </filter>
     <filter id="stickerOutline" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
       <feMorphology in="SourceAlpha" operator="dilate" radius="8" result="expanded"></feMorphology>
-      <feFlood flood-color="#F4F1EA" result="matte"></feFlood>
+      <feFlood flood-color="#FFFFFF" result="matte"></feFlood>
       <feComposite in="matte" in2="expanded" operator="in" result="outline"></feComposite>
       <feMerge><feMergeNode in="outline"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
     </filter>
@@ -29,6 +27,24 @@
         <div class="table-vignette"></div>
         <div class="table-texture"></div>
         <div class="table-grain"></div>
+        <svg class="corner-web corner-web-tl" viewBox="0 0 360 360" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M0 0 L340 40 M0 0 L310 140 M0 0 L240 240 M0 0 L140 310 M0 0 L40 340"/>
+            <path d="M70 8 Q62 42 50 50 Q42 62 8 70"/>
+            <path d="M135 16 Q116 82 95 95 Q82 116 16 135"/>
+            <path d="M210 24 Q180 128 148 148 Q128 180 24 210"/>
+            <path d="M290 34 Q248 176 205 205 Q176 248 34 290"/>
+          </g>
+        </svg>
+        <svg class="corner-web corner-web-br" viewBox="0 0 360 360" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M0 0 L340 40 M0 0 L310 140 M0 0 L240 240 M0 0 L140 310 M0 0 L40 340"/>
+            <path d="M70 8 Q62 42 50 50 Q42 62 8 70"/>
+            <path d="M135 16 Q116 82 95 95 Q82 116 16 135"/>
+            <path d="M210 24 Q180 128 148 148 Q128 180 24 210"/>
+            <path d="M290 34 Q248 176 205 205 Q176 248 34 290"/>
+          </g>
+        </svg>
         <div class="ghost-x ghost-x-a">𝑥</div>
         <div class="ghost-x ghost-x-b">𝑥</div>
       </div>
@@ -46,10 +62,15 @@
     <button id="reload-storyboard" type="button">Reload</button>
     <label>Time <input id="time-scrubber" type="range" min="0" max="36" step="0.016667" value="0"></label>
     <output id="time-label">0.00 s</output>
-    <span class="live-status">Pure-time preview</span>
+    <span class="live-status">Offline Pure-Time Preview</span>
   </nav>
+
+  <script src="themes/themes.js"></script>
   <script src="motion.js"></script>
   <script src="components.js"></script>
+  <script src="plugins/utils.js"></script>
+  <script src="plugins/registry.js"></script>
+  <script src="plugins/manifest.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>
