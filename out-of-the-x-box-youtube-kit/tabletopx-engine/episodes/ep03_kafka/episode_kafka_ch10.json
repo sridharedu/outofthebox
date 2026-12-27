@@ -1,0 +1,1533 @@
+{
+  "meta": {
+    "title": "EP03 Kafka 4.0 CH10 — Exactly-Once Semantics (EOS), Transactions & Outbox",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 126.2,
+    "world_width": 8100,
+    "world_height": 6100,
+    "tableTilt": 2,
+    "theme": "obsidian",
+    "background": "#080709",
+    "sfx_gain_db": -24.0
+  },
+  "chapters": [
+    {
+      "id": "ch10",
+      "title": "Exactly-Once Semantics (EOS), Transactions & Outbox",
+      "mood": "tension",
+      "duration": 126.2,
+      "items": [
+        {
+          "id": "s001_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/161_3_delivery_modes.png",
+          "x": 590,
+          "y": 650,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 0.2,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 12.85,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s001_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "1:1 EXACT",
+          "seed": 17,
+          "x": 590,
+          "y": 650,
+          "width": 955,
+          "height": 946,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 1.7,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 12.85,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s001_card",
+          "type": "index_card_stack",
+          "heading": "3 DELIVERY SEMANTICS",
+          "stagger": 0.45,
+          "cards": [
+            {
+              "code": "01",
+              "text": "At-Most-Once: fast, may lose messages (gaps)"
+            },
+            {
+              "code": "02",
+              "text": "At-Least-Once: zero loss, may duplicate"
+            },
+            {
+              "code": "03",
+              "text": "Exactly-Once (EOS): 1-to-1 exact match"
+            }
+          ],
+          "x": 1535,
+          "y": 650,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 1.3,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 12.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/162_atomic_multi_lane.png",
+          "x": 2590,
+          "y": 650,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 13.55,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 20.05,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_card",
+          "type": "venn_overlap_diagram",
+          "title": "ATOMIC MULTI-TOPIC ENVELOPE",
+          "left_label": "orders.placed",
+          "right_label": "payments.charged",
+          "center_label": "ALL OR 0",
+          "accent": "#10B981",
+          "x": 3535,
+          "y": 650,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 14.7,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 20.05,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/163_transactional_id.png",
+          "x": 4590,
+          "y": 650,
+          "width": 934,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 20.75,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.01
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 24.25,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_card",
+          "type": "stamp_seal_badge",
+          "text": "transactional.id",
+          "subtext": "PERMANENT PRODUCER IDENTITY",
+          "color": "emerald",
+          "shape": "rect",
+          "x": 5535,
+          "y": 650,
+          "width": 810,
+          "height": 410,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 21.65,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 24.25,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/164_tx_coordinator.png",
+          "x": 6590,
+          "y": 650,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 24.95,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 31.85,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_card",
+          "type": "blueprint_exploded_layers",
+          "title": "TRANSACTION COORDINATOR",
+          "layers": "PRODUCER (tx.id),COORDINATOR BROKER,__transaction_state LOG,TARGET PARTITIONS",
+          "x": 7535,
+          "y": 650,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 26.1,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 31.85,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/165_zombie_tx_fenced.png",
+          "x": 6590,
+          "y": 1850,
+          "width": 919,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 32.55,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 37.05,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_card",
+          "type": "split_versus_card",
+          "left_kicker": "ZOMBIE PRODUCER",
+          "left_title": "EPOCH 1",
+          "left_copy": "Wakes from GC pause and tries to commit.",
+          "right_kicker": "COORDINATOR GATE",
+          "right_title": "EPOCH 2 FENCE",
+          "right_copy": "ProducerFencedException blocks stale write.",
+          "badge": "BLOCK",
+          "accent": "#E11D2E",
+          "x": 7535,
+          "y": 1850,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 33.7,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 37.05,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/166_5_step_tx_flow.png",
+          "x": 4590,
+          "y": 1850,
+          "width": 940,
+          "height": 919,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 37.75,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 42.45,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_ann",
+          "type": "sketch_annotation",
+          "shape": "underline",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "5 STEPS",
+          "seed": 52,
+          "x": 4590,
+          "y": 1850,
+          "width": 970,
+          "height": 943,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 39.25,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 42.45,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s006_card",
+          "type": "timeline_ribbon_scrub",
+          "title": "5-STEP TRANSACTION PROTOCOL",
+          "milestones": [
+            {
+              "date": "01",
+              "label": "initTransactions"
+            },
+            {
+              "date": "02",
+              "label": "begin"
+            },
+            {
+              "date": "03",
+              "label": "send"
+            },
+            {
+              "date": "04",
+              "label": "sendOffsets"
+            },
+            {
+              "date": "05",
+              "label": "commit"
+            }
+          ],
+          "x": 5535,
+          "y": 1850,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 38.9,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 42.45,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/167_commit_markers.png",
+          "x": 2590,
+          "y": 1850,
+          "width": 916,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 43.15,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.18
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 47.35,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_card",
+          "type": "magnifying_glass_scan",
+          "header": "PARTITION LOG // MARKERS",
+          "body_text": "Upon commit, the coordinator writes an invisible COMMIT control marker into every touched partition.",
+          "focus_label": "CONTROL RECORD",
+          "accent": "#10B981",
+          "x": 3535,
+          "y": 1850,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 44.23,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 47.35,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/168_read_uncommitted.png",
+          "x": 590,
+          "y": 1850,
+          "width": 919,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 48.05,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 1.95,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 53.85,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_card",
+          "type": "torn_paper_headline",
+          "variant": "crimson",
+          "label": "DIRTY READS",
+          "headline": "read_uncommitted",
+          "subline": "Reads all records up to HW — including uncommitted & aborted.",
+          "x": 1535,
+          "y": 1850,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 49.2,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 53.85,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/169_read_committed.png",
+          "x": 590,
+          "y": 3050,
+          "width": 916,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 54.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 58.65,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_card",
+          "type": "quote_monolith_card",
+          "quote": "read_committed consumers only deliver records sealed by a COMMIT marker.",
+          "author": "ISOLATION LEVEL",
+          "source": "Kafka Consumer Config",
+          "accent": "#10B981",
+          "x": 1535,
+          "y": 3050,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 55.6,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 58.65,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/170_lso_stall_trap.png",
+          "x": 2590,
+          "y": 3050,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 59.35,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 65.25,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_card",
+          "type": "balance_scale_tilt",
+          "title": "LSO STALL TRAP",
+          "left_label": "OPEN TX BLOCKS LSO",
+          "left_value": 1,
+          "right_label": "HELD READERS",
+          "right_value": 100,
+          "unit": "%",
+          "accent": "#E11D2E",
+          "x": 3535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 60.5,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 65.25,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/171_tx_timeout_abort.png",
+          "x": 4590,
+          "y": 3050,
+          "width": 940,
+          "height": 836,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 65.95,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 71.15,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_card",
+          "type": "countdown_clock",
+          "label": "transaction.timeout.ms",
+          "from_seconds": 60,
+          "to_seconds": 0,
+          "caption": "TIMEOUT -> ABORT STAMP -> LSO UNLOCKED",
+          "x": 5535,
+          "y": 3050,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 67.1,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 71.15,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/172_consume_xform_produce.png",
+          "x": 6590,
+          "y": 3050,
+          "width": 940,
+          "height": 870,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 71.85,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 78.15,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "ATOMIC EOS",
+          "seed": 94,
+          "x": 6590,
+          "y": 3050,
+          "width": 970,
+          "height": 894,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 73.35,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 78.15,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s012_card",
+          "type": "process_cycle_wheel",
+          "title": "CONSUME -> TRANSFORM -> PRODUCE",
+          "center_label": "1 TX",
+          "nodes": [
+            "POLL IN",
+            "TRANSFORM",
+            "PRODUCE OUT",
+            "SEND OFFSETS"
+          ],
+          "accent": "#10B981",
+          "x": 7535,
+          "y": 3050,
+          "width": 810,
+          "height": 450,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 73.0,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 78.15,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/173_eos_2pc_overhead.png",
+          "x": 6590,
+          "y": 4250,
+          "width": 940,
+          "height": 870,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 78.85,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 83.85,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_card",
+          "type": "stat_odometer_counter",
+          "variant": "dark",
+          "label": "2PC LATENCY OVERHEAD",
+          "prefix": "+",
+          "suffix": "%",
+          "decimals": 0,
+          "caption": "Extra latency vs plain idempotent producer",
+          "keys": [
+            {
+              "t": 80.15,
+              "value": 0
+            },
+            {
+              "t": 81.85,
+              "value": 10
+            }
+          ],
+          "x": 7535,
+          "y": 4250,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 80.0,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 83.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/174_sql_db_boundary.png",
+          "x": 4590,
+          "y": 4250,
+          "width": 940,
+          "height": 818,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 84.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.22
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 88.95,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_card",
+          "type": "myth_bust_shredder",
+          "claim": "MYTH: Kafka TX can roll back external SQL DBs.",
+          "fact": "FACT: Kafka EOS ends at the Kafka broker boundary.",
+          "x": 5535,
+          "y": 4250,
+          "width": 810,
+          "height": 400,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 85.68,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 88.95,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/175_outbox_pattern.png",
+          "x": 2590,
+          "y": 4250,
+          "width": 940,
+          "height": 853,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 89.65,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 95.65,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_card",
+          "type": "domino_chain",
+          "title": "TRANSACTIONAL OUTBOX PATTERN",
+          "steps": [
+            "SQL TX",
+            "OUTBOX ROW",
+            "WAL LOG",
+            "DEBEZIUM",
+            "KAFKA"
+          ],
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 4250,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 90.8,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 95.65,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/176_idempotent_db_upsert.png",
+          "x": 590,
+          "y": 4250,
+          "width": 940,
+          "height": 893,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 96.35,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 1.56,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 100.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_card",
+          "type": "law_gazette_amendment",
+          "section": "SINK IDEMPOTENCY",
+          "oldText": "Blind INSERT creates duplicate SQL rows on replay.",
+          "newText": "PRIMARY KEY UPSERT guarantees 0 duplicate rows.",
+          "x": 1535,
+          "y": 4250,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 97.5,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 100.85,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s017_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/177_aborted_in_log.png",
+          "x": 590,
+          "y": 5450,
+          "width": 940,
+          "height": 774,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 101.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 107.15,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s017_card",
+          "type": "redacted_file_reveal",
+          "doc_id": "LOG SEGMENT // ABORTED",
+          "classification": "SKIPPED",
+          "lines": [
+            {
+              "label": "OFFSET 410",
+              "text": "Aborted Order #992",
+              "redacted": true
+            },
+            {
+              "label": "MARKER",
+              "text": "ABORT STAMP IN LOG",
+              "redacted": true
+            },
+            {
+              "label": "READER",
+              "text": "read_committed skips cleanly",
+              "redacted": false
+            }
+          ],
+          "reveal_at": 0.75,
+          "x": 1535,
+          "y": 5450,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 102.7,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 107.15,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s018_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/178_tx_recovery.png",
+          "x": 2590,
+          "y": 5450,
+          "width": 910,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 107.85,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 114.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s018_card",
+          "type": "notification_stack",
+          "alerts": [
+            {
+              "app": "BROKER 2",
+              "time": "CRASHED",
+              "text": "Old TX Coordinator offline"
+            },
+            {
+              "app": "BROKER 3",
+              "time": "ELECTED",
+              "text": "Reads __transaction_state log"
+            },
+            {
+              "app": "STATUS",
+              "time": "RECOVERED",
+              "text": "Pending commit finalized cleanly"
+            }
+          ],
+          "x": 3535,
+          "y": 5450,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 109.0,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 114.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s019_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/179_eos_full_shield.png",
+          "x": 4590,
+          "y": 5450,
+          "width": 940,
+          "height": 808,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 115.45,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 120.55,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s019_card",
+          "type": "formula_chalkboard",
+          "title": "FULL EOS SHIELD",
+          "equation": "EOS = tx.id + acks=all + read_committed",
+          "steps": [
+            "01  Producer transactional.id",
+            "02  Broker idempotent sequence table",
+            "03  Consumer isolation.level=read_committed"
+          ],
+          "accent": "#10B981",
+          "x": 5535,
+          "y": 5450,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 116.6,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 120.55,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s020_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/180_zero_loss_zero_dup.png",
+          "x": 6590,
+          "y": 5450,
+          "width": 940,
+          "height": 902,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 121.25,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.22
+          },
+          "breeze": true,
+          "sfx": "card_thud"
+        },
+        {
+          "id": "s020_card",
+          "type": "receipt_ledger_roll",
+          "title": "END-TO-END AUDIT",
+          "ref": "EOS VERIFIED",
+          "rows": [
+            {
+              "label": "Orders Sent",
+              "value": "5"
+            },
+            {
+              "label": "Lost Orders",
+              "value": "0"
+            },
+            {
+              "label": "Duplicate Pizzas",
+              "value": "0"
+            }
+          ],
+          "total_label": "KITCHEN OUTPUT",
+          "total_value": "5 PIZZAS",
+          "accent": "#10B981",
+          "x": 7535,
+          "y": 5450,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 122.38,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.1
+          },
+          "sfx": "coin_clink"
+        }
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.0,
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 12.9,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 13.5,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 20.1,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 20.7,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 24.3,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 24.9,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 31.9,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 32.5,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 37.1,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 37.7,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 42.5,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 43.1,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 47.4,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 48.0,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 53.9,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 54.5,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 58.7,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 59.3,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 65.3,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 65.9,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 71.2,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 71.8,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 78.2,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 78.8,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 83.9,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 84.5,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 89.0,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 89.6,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 95.7,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 96.3,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 100.9,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 101.5,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 107.2,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 107.8,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 114.8,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 115.4,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 120.6,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 121.2,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 126.2,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        }
+      ],
+      "actions": [],
+      "cutaways": []
+    }
+  ]
+}

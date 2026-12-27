@@ -47,7 +47,8 @@
     },
     update(ctx, t, state) {
       const { item } = ctx;
-      const p = U.outCubic(U.phase(t, U.num(item.enter_at, 0) + 0.05, 0.75));
+      const dur = Math.max(0.4, U.num(item.draw_duration, 1.45));
+      const p = U.inOutCubic(U.phase(t, U.num(item.enter_at, 0) + 0.15, dur));
       if (state.dashed) {
         state.path.style.opacity = U.clamp(p * 1.4).toFixed(3);
         state.path.style.strokeDashoffset = (-(t * 42)).toFixed(1);

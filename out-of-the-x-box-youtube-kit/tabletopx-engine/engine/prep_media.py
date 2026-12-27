@@ -68,12 +68,16 @@ def prep_episode_media(episode_dir: Path, fps: int = 60, gop: int = 15, force: b
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Normalize episode video clips to CFR 60fps (-g 15) for fast deterministic Playwright seeking.")
-    parser.add_argument("--episode", type=Path, required=True, help="Path to episodes/<name>/ directory")
+    parser.add_argument("episode_pos", nargs="?", type=Path, default=None, help="Optional positional path to episodes/<name>/ directory")
+    parser.add_argument("--episode", type=Path, default=None, help="Path to episodes/<name>/ directory (canonical flag)")
     parser.add_argument("--fps", type=int, default=60)
     parser.add_argument("--gop", type=int, default=15)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
-    prep_episode_media(args.episode.resolve(), fps=args.fps, gop=args.gop, force=args.force)
+    target = args.episode or args.episode_pos
+    if target is None:
+        parser.error("Provide --episode <dir> (canonical) or a positional episode directory.")
+    prep_episode_media(target.resolve(), fps=args.fps, gop=args.gop, force=args.force)
 
 
 if __name__ == "__main__":

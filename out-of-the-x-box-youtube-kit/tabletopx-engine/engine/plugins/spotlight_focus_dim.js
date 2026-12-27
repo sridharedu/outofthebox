@@ -27,8 +27,10 @@
       const ring = U.el("div", { className: "spotlight-ring" });
       const reticle = U.el("div", { className: "spotlight-corners" });
       ["tl", "tr", "bl", "br"].forEach((c) => reticle.appendChild(U.el("span", { className: `sc sc-${c}` })));
-      const label = U.el("div", { className: "spotlight-label" }, item.label || "FOCUS");
-      wrap.append(ring, reticle, label);
+      wrap.append(ring, reticle);
+      if (item.label) {
+        wrap.appendChild(U.el("div", { className: "spotlight-label" }, item.label));
+      }
       return { node: wrap, ring, reticle };
     },
     update(ctx, t, state) {

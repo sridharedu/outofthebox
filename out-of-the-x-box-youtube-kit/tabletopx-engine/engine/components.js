@@ -38,14 +38,17 @@
   }
 
   function makeTornPolygon(id, width, height) {
+    if (root.TabletopUtils && typeof root.TabletopUtils.makeTornPolygon === "function") {
+      return root.TabletopUtils.makeTornPolygon(id, width, height);
+    }
     const random = seededRandom(id);
     const points = [];
-    const step = () => 6 + random() * 6;
+    const step = () => 4 + random() * 4;
     const wobble = (amount) => (random() - 0.5) * amount;
-    for (let x = 0; x < width; x += step()) points.push([x, wobble(9)]);
-    for (let y = 0; y < height; y += step()) points.push([width + wobble(9), y]);
-    for (let x = width; x > 0; x -= step()) points.push([x, height + wobble(9)]);
-    for (let y = height; y > 0; y -= step()) points.push([wobble(9), y]);
+    for (let x = 0; x < width; x += step()) points.push([x, wobble(13)]);
+    for (let y = 0; y < height; y += step()) points.push([width + wobble(13), y]);
+    for (let x = width; x > 0; x -= step()) points.push([x, height + wobble(13)]);
+    for (let y = height; y > 0; y -= step()) points.push([wobble(13), y]);
     return points.map(([x, y]) => `${((100 * x) / width).toFixed(2)}% ${((100 * y) / height).toFixed(2)}%`).join(",");
   }
 

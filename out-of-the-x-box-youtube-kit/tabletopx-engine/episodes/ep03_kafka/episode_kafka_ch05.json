@@ -1,0 +1,1456 @@
+{
+  "meta": {
+    "title": "EP03 Kafka 4.0 Chunk 05 — KRaft Control Plane, Quorum & Failover",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 120.2,
+    "world_width": 8100,
+    "world_height": 6100,
+    "tableTilt": 2,
+    "theme": "obsidian",
+    "background": "#080709",
+    "sfx_gain_db": -24.0
+  },
+  "chapters": [
+    {
+      "id": "ch05",
+      "title": "KRaft Control Plane, Metadata Log & Failover",
+      "mood": "reveal",
+      "duration": 120.2,
+      "items": [
+        {
+          "id": "s061_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/061_zookeeper_legacy.png",
+          "x": 590,
+          "y": 650,
+          "width": 940,
+          "height": 904,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 0.2,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 10.05,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s061_card",
+          "type": "myth_bust_shredder",
+          "claim": "LEGACY: Separate ZooKeeper ensemble required.",
+          "fact": "HISTORY: ZooKeeper completely removed in Kafka 4.0.",
+          "x": 1535,
+          "y": 650,
+          "width": 810,
+          "height": 400,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 1.45,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.0
+          },
+          "sfx": "tape_rip",
+          "exit_at": 10.05,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s062_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/062_kraft_built_in.png",
+          "x": 2590,
+          "y": 650,
+          "width": 843,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 10.75,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.95
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 14.95,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s062_card",
+          "type": "torn_paper_headline",
+          "variant": "light",
+          "label": "KAFKA 4.0 NATIVE",
+          "headline": "BUILT-IN KRAFT",
+          "subline": "Consensus runs natively inside the cluster",
+          "x": 3535,
+          "y": 650,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 11.68,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.75
+          },
+          "sfx": "paper_slap",
+          "exit_at": 14.95,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s063_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/063_dedicated_nodes.png",
+          "x": 4590,
+          "y": 650,
+          "width": 940,
+          "height": 893,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 15.65,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.35,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 20.85,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s063_card",
+          "type": "split_versus_card",
+          "left_kicker": "CONTROL PLANE",
+          "left_title": "KRAFT CONTROLLERS",
+          "left_copy": "Manage metadata log, epochs, and crowns.",
+          "right_kicker": "DATA PLANE",
+          "right_title": "DEDICATED BROKERS",
+          "right_copy": "Serve all pizza reads and writes at speed.",
+          "badge": "VS",
+          "accent": "#38BDF8",
+          "x": 5535,
+          "y": 650,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 16.8,
+          "enter": {
+            "style": "stamp",
+            "duration": 0.85
+          },
+          "sfx": "paper_slap",
+          "exit_at": 20.85,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s064_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/064_quorum_majority.png",
+          "x": 6590,
+          "y": 650,
+          "width": 931,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 21.55,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.85
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 26.45,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s064_card",
+          "type": "ratio_split_meter",
+          "title": "RAFT QUORUM MAJORITY",
+          "left_label": "QUORUM VOTES (2/3)",
+          "right_label": "SPARE (1/3)",
+          "left_pct": 67,
+          "x": 7535,
+          "y": 650,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 22.63,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.1
+          },
+          "sfx": "switch_click",
+          "exit_at": 26.45,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s065_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/065_quorum_fault_limit.png",
+          "x": 6590,
+          "y": 1850,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 27.15,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.35,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "tape_rip",
+          "exit_at": 32.75,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s065_card",
+          "type": "notification_stack",
+          "alerts": [
+            {
+              "app": "1 CTRL DOWN",
+              "time": "2/3 OK",
+              "text": "Quorum intact — cluster keeps running"
+            },
+            {
+              "app": "2 CTRL DOWN",
+              "time": "1/3",
+              "text": "FROZEN — Split-brain prevented"
+            }
+          ],
+          "x": 7535,
+          "y": 1850,
+          "width": 810,
+          "height": 500,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 28.39,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 32.75,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s066_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/066_active_standbys.png",
+          "x": 4590,
+          "y": 1850,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 33.45,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.3
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 38.55,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s066_card",
+          "type": "org_chart_hierarchy",
+          "title": "ACTIVE + STANDBY CONTROLLERS",
+          "root": "CTRL 1 [ACTIVE CROWN]",
+          "children": "CTRL 2 STANDBY,CTRL 3 STANDBY",
+          "x": 5535,
+          "y": 1850,
+          "width": 810,
+          "height": 470,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 34.58,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.75
+          },
+          "sfx": "tape_rip",
+          "exit_at": 38.55,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s067_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/067_metadata_log.png",
+          "x": 2590,
+          "y": 1850,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 39.25,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 46.65,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s067_card",
+          "type": "receipt_ledger_roll",
+          "title": "__CLUSTER_METADATA",
+          "ref": "KRAFT MINI-LOG",
+          "rows": [
+            {
+              "label": "Broker Roster",
+              "value": "Tracked"
+            },
+            {
+              "label": "Topic Schemas",
+              "value": "Tracked"
+            },
+            {
+              "label": "Leader Crowns",
+              "value": "Tracked"
+            }
+          ],
+          "total_label": "TRUTH",
+          "total_value": "SINGLE LOG",
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 1850,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 40.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "paper_slap",
+          "exit_at": 46.65,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s068_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/068_metadata_sync.png",
+          "x": 590,
+          "y": 1850,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 47.35,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 51.75,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s068_card",
+          "type": "domino_chain",
+          "title": "BROKER POCKET MAP SYNC",
+          "steps": [
+            "ACTIVE CTRL",
+            "METADATA LOG",
+            "BROKER PULL",
+            "LOCAL MAP"
+          ],
+          "accent": "#10B981",
+          "x": 1535,
+          "y": 1850,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 48.32,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.0
+          },
+          "sfx": "card_thud",
+          "exit_at": 51.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s069_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/069_metadata_snapshot.png",
+          "x": 590,
+          "y": 3050,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 52.45,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.2
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 56.65,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s069_card",
+          "type": "sankey_money_flow",
+          "title": "METADATA LOG SNAPSHOT",
+          "source": "100 MB",
+          "flows": "Snapshot:18,Cleaned:82",
+          "x": 1535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 53.38,
+          "enter": {
+            "style": "pop",
+            "duration": 0.7
+          },
+          "sfx": "paper_slap",
+          "exit_at": 56.65,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s070_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/070_broker_unfencing.png",
+          "x": 2590,
+          "y": 3050,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 57.35,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "tape_rip",
+          "exit_at": 63.35,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s070_card",
+          "type": "timeline_ribbon_scrub",
+          "title": "NEW BROKER 4 ONBOARDING",
+          "milestones": [
+            {
+              "date": "STEP 1",
+              "label": "Fenced Boot"
+            },
+            {
+              "date": "STEP 2",
+              "label": "Sync Map"
+            },
+            {
+              "date": "STEP 3",
+              "label": "Unfenced Live"
+            }
+          ],
+          "x": 3535,
+          "y": 3050,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 58.65,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 0.95
+          },
+          "sfx": "page_flip",
+          "exit_at": 63.35,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s071_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/071_broker_heartbeats.png",
+          "x": 4590,
+          "y": 3050,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 64.05,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.85
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 67.25,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s071_card",
+          "type": "gauge_dial_meter",
+          "title": "BROKER HEARTBEATS",
+          "value": 98,
+          "max": 100,
+          "unit": "%",
+          "status_text": "REGULAR GREEN PULSES",
+          "accent": "#10B981",
+          "x": 5535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 64.76,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 67.25,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s072_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/072_broker_fenced.png",
+          "x": 6590,
+          "y": 3050,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 67.95,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.95
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 73.15,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s072_card",
+          "type": "stamp_seal_badge",
+          "text": "BROKER 2 FENCED",
+          "subtext": "HEARTBEAT LOST · CROWN TO B3",
+          "color": "crimson",
+          "shape": "rect",
+          "x": 7535,
+          "y": 3050,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 69.1,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.0
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 73.15,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s072_sketch",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.65,
+          "label": "FENCED",
+          "seed": 89,
+          "x": 6590,
+          "y": 3050,
+          "width": 964,
+          "height": 948,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 71.05,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 73.15,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s073_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/073_graceful_shutdown.png",
+          "x": 6590,
+          "y": 4250,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 73.85,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 78.05,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s073_card",
+          "type": "process_cycle_wheel",
+          "title": "GRACEFUL SHUTDOWN",
+          "center_label": "CLEAN",
+          "nodes": [
+            "HANDOVER CROWN",
+            "DRAIN WORK",
+            "DEREGISTER",
+            "POWER OFF"
+          ],
+          "accent": "#10B981",
+          "x": 7535,
+          "y": 4250,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 74.78,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.9
+          },
+          "sfx": "soft_whoosh",
+          "exit_at": 78.05,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s074_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/074_leader_failover.png",
+          "x": 4590,
+          "y": 4250,
+          "width": 931,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 78.75,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.35,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 85.25,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s074_card",
+          "type": "stat_odometer_counter",
+          "variant": "dark",
+          "label": "CONTROLLER LEADER FAILOVER",
+          "prefix": "EPOCH ",
+          "suffix": "",
+          "decimals": 0,
+          "caption": "Controller 2 wins quorum in milliseconds",
+          "keys": [
+            {
+              "t": 80.2,
+              "value": 4
+            },
+            {
+              "t": 82.05,
+              "value": 5
+            }
+          ],
+          "x": 5535,
+          "y": 4250,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 80.05,
+          "enter": {
+            "style": "stamp",
+            "duration": 0.85
+          },
+          "sfx": "coin_clink",
+          "exit_at": 85.25,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s075_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/075_zombie_controller.png",
+          "x": 2590,
+          "y": 4250,
+          "width": 940,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 85.95,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.3
+          },
+          "breeze": true,
+          "sfx": "tape_rip",
+          "exit_at": 91.75,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s075_card",
+          "type": "law_gazette_amendment",
+          "section": "ZOMBIE CONTROLLER SHIELD",
+          "oldText": "Accept stale Epoch 4 writes from woken Controller 1.",
+          "newText": "Epoch 5 fence blocks all stale Epoch 4 commands.",
+          "x": 3535,
+          "y": 4250,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 87.23,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.1
+          },
+          "sfx": "paper_slap",
+          "exit_at": 91.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s076_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/076_dual_listeners.png",
+          "x": 590,
+          "y": 4250,
+          "width": 940,
+          "height": 899,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 92.45,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 97.55,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s076_card",
+          "type": "split_versus_card",
+          "left_kicker": "INTERNAL DOOR",
+          "left_title": "PORT 9092",
+          "left_copy": "Broker-to-broker & KRaft quorum links.",
+          "right_kicker": "EXTERNAL DOOR",
+          "right_title": "PORT 9094",
+          "right_copy": "Public checkout & kitchen client traffic.",
+          "badge": "2X",
+          "accent": "#38BDF8",
+          "x": 1535,
+          "y": 4250,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 93.58,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "paper_slap",
+          "exit_at": 97.55,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s077_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/077_rack_placement.png",
+          "x": 590,
+          "y": 5450,
+          "width": 940,
+          "height": 913,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 98.25,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 103.65,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s077_card",
+          "type": "blueprint_exploded_layers",
+          "title": "RACK-AWARE AZ PLACEMENT",
+          "layers": "REPLICA 1 -> AZ-A,REPLICA 2 -> AZ-B,REPLICA 3 -> AZ-C",
+          "x": 1535,
+          "y": 5450,
+          "width": 810,
+          "height": 450,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 99.44,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.75
+          },
+          "sfx": "page_flip",
+          "exit_at": 103.65,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s078_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/078_topic_created.png",
+          "x": 2590,
+          "y": 5450,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 104.35,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 109.75,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s078_card",
+          "type": "org_chart_hierarchy",
+          "title": "TOPIC CREATED IN METADATA",
+          "root": "orders.placed",
+          "children": "P0 FOLDER,P1 FOLDER,P2 FOLDER,P3 FOLDER",
+          "x": 3535,
+          "y": 5450,
+          "width": 810,
+          "height": 470,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 105.54,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.05
+          },
+          "sfx": "tape_rip",
+          "exit_at": 109.75,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s079_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/079_add_partitions.png",
+          "x": 4590,
+          "y": 5450,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 110.45,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.85
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 114.05,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s079_card",
+          "type": "stamp_seal_badge",
+          "text": "EXPAND ONLY",
+          "subtext": "4 -> 8 OK · SHRINK IMPOSSIBLE",
+          "color": "amber",
+          "shape": "rect",
+          "x": 5535,
+          "y": 5450,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 111.25,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.0
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 114.05,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s080_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/080_rehash_shift.png",
+          "x": 6590,
+          "y": 5450,
+          "width": 940,
+          "height": 919,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 114.75,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.2
+          },
+          "breeze": true,
+          "sfx": "tape_rip"
+        },
+        {
+          "id": "s080_card",
+          "type": "magnifying_glass_scan",
+          "header": "REHASH SHIFT WARNING",
+          "body_text": "Changing partition count from 4 to 8 changes hash(key) % N, shifting Blue key from P1 to P6.",
+          "focus_label": "P1 -> P6",
+          "accent": "#FACC15",
+          "x": 7535,
+          "y": 5450,
+          "width": 810,
+          "height": 410,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 115.83,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.9
+          },
+          "sfx": "soft_whoosh"
+        },
+        {
+          "id": "s080_sketch",
+          "type": "sketch_annotation",
+          "shape": "arrow",
+          "color": "#FACC15",
+          "stroke_width": 8,
+          "draw_duration": 0.65,
+          "label": "KEY SHIFT",
+          "seed": 97,
+          "x": 6590,
+          "y": 5450,
+          "width": 976,
+          "height": 945,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 117.68,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe"
+        }
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.0,
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 10.1,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 10.75,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 15.0,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 15.65,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 20.9,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 21.55,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 26.5,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 27.15,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 32.8,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 33.45,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 38.6,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 39.25,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 46.7,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 47.35,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 51.8,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 52.45,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 56.7,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 57.35,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 63.4,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 64.05,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 67.3,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 67.95,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 73.2,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 73.85,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 78.1,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 78.75,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 85.3,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 85.95,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 91.8,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 92.45,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 97.6,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 98.25,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 103.7,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 104.35,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 109.8,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 110.45,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 114.1,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 114.75,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 120.2,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        }
+      ],
+      "actions": [],
+      "cutaways": []
+    }
+  ]
+}

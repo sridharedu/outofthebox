@@ -1,0 +1,1510 @@
+{
+  "meta": {
+    "title": "EP03 Kafka 4.0 CH09 — Consumer Groups, KIP-848 & DLT Escape Hatch",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 117.4,
+    "world_width": 8100,
+    "world_height": 6100,
+    "tableTilt": 2,
+    "theme": "obsidian",
+    "background": "#080709",
+    "sfx_gain_db": -24.0
+  },
+  "chapters": [
+    {
+      "id": "ch09",
+      "title": "Consumer Groups, KIP-848 & DLT Escape Hatch",
+      "mood": "analytical",
+      "duration": 117.4,
+      "items": [
+        {
+          "id": "s001_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/141_1_lane_1_chef.png",
+          "x": 590,
+          "y": 650,
+          "width": 919,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 0.2,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 8.95,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s001_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "1:1 LOCK",
+          "seed": 17,
+          "x": 590,
+          "y": 650,
+          "width": 949,
+          "height": 946,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 1.7,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 8.95,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s001_card",
+          "type": "kinetic_title_stamp",
+          "chapter_num": "CH 09 · CONSUMER GROUPS",
+          "headline": "1 LANE = 1 CHEF",
+          "highlight_x": "STRICT",
+          "subtitle": "Inside one group, only one consumer reads each partition.",
+          "accent": "#E11D2E",
+          "x": 1535,
+          "y": 650,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 1.3,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 8.95,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/142_4_lanes_3_chefs.png",
+          "x": 2590,
+          "y": 650,
+          "width": 940,
+          "height": 915,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 9.65,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 16.75,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_card",
+          "type": "org_chart_hierarchy",
+          "title": "4 PARTITIONS · 3 CHEFS",
+          "root": "GROUP: quickbite-kitchen",
+          "children": "CHEF 1 [P0+P3],CHEF 2 [P1],CHEF 3 [P2]",
+          "x": 3535,
+          "y": 650,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 10.8,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 16.75,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/143_2x_load_on_chef_1.png",
+          "x": 4590,
+          "y": 650,
+          "width": 938,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 17.45,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.1
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 21.35,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_card",
+          "type": "bar_chart_race",
+          "title": "PARTITION LOAD PER CHEF",
+          "unit": "x",
+          "decimals": 0,
+          "bars": [
+            {
+              "label": "Chef 1 (P0+P3)",
+              "value": 2,
+              "highlight": true
+            },
+            {
+              "label": "Chef 2 (P1)",
+              "value": 1
+            },
+            {
+              "label": "Chef 3 (P2)",
+              "value": 1
+            }
+          ],
+          "x": 5535,
+          "y": 650,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 18.45,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 21.35,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/144_4_lanes_4_chefs.png",
+          "x": 6590,
+          "y": 650,
+          "width": 913,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 22.05,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.18
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 26.25,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_card",
+          "type": "ratio_split_meter",
+          "title": "4TH CHEF JOINS -> 1:1 BALANCE",
+          "left_label": "ACTIVE CHEFS (4/4)",
+          "right_label": "IDLE (0%)",
+          "left_pct": 100,
+          "x": 7535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 23.12,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 26.25,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/145_5th_idle_chef.png",
+          "x": 6590,
+          "y": 1850,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 26.95,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.13
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 30.95,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_card",
+          "type": "stamp_seal_badge",
+          "text": "5TH CHEF IDLE",
+          "subtext": "MAX PARALLELISM = PARTITION COUNT",
+          "color": "amber",
+          "shape": "rect",
+          "x": 7535,
+          "y": 1850,
+          "width": 810,
+          "height": 410,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 27.98,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 30.95,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/146_classic_freeze.png",
+          "x": 4590,
+          "y": 1850,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 31.65,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 36.55,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_card",
+          "type": "torn_paper_headline",
+          "variant": "crimson",
+          "label": "CLASSIC PROTOCOL",
+          "headline": "STOP-THE-WORLD FREEZE",
+          "subline": "1 member joins -> every chef stops cooking.",
+          "x": 5535,
+          "y": 1850,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 32.8,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 36.55,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/147_kip_848_no_freeze.png",
+          "x": 2590,
+          "y": 1850,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 37.25,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.07,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 43.45,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_ann",
+          "type": "sketch_annotation",
+          "shape": "box",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "KIP-848",
+          "seed": 59,
+          "x": 2590,
+          "y": 1850,
+          "width": 955,
+          "height": 946,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 38.75,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 43.45,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s007_card",
+          "type": "split_versus_card",
+          "left_kicker": "CLASSIC",
+          "left_title": "ALL CHEFS PAUSE",
+          "left_copy": "Global stop-the-world barrier on every change.",
+          "right_kicker": "KAFKA 4.0 · KIP-848",
+          "right_title": "ZERO FREEZE",
+          "right_copy": "Chef 3 crashes; Chef 1 & 2 keep cooking nonstop.",
+          "badge": "VS",
+          "accent": "#10B981",
+          "x": 3535,
+          "y": 1850,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 38.4,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 43.45,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/148_target_assignment.png",
+          "x": 590,
+          "y": 1850,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 44.15,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 49.35,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_card",
+          "type": "process_cycle_wheel",
+          "title": "SERVER-SIDE ASSIGNMENT",
+          "center_label": "COORDINATOR",
+          "nodes": [
+            "COMPUTE MAP",
+            "HEARTBEAT",
+            "ASSIGN DELTA",
+            "COOK"
+          ],
+          "accent": "#38BDF8",
+          "x": 1535,
+          "y": 1850,
+          "width": 810,
+          "height": 450,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 45.3,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 49.35,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/149_assignor_patterns.png",
+          "x": 590,
+          "y": 3050,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 50.05,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.22
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 54.45,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_card",
+          "type": "index_card_stack",
+          "heading": "ASSIGNOR STRATEGIES",
+          "stagger": 0.35,
+          "cards": [
+            {
+              "code": "01",
+              "text": "RangeAssignor — contiguous slices per topic"
+            },
+            {
+              "code": "02",
+              "text": "RoundRobin — even spread across topics"
+            },
+            {
+              "code": "03",
+              "text": "Uniform / Sticky — minimal partition movement"
+            }
+          ],
+          "x": 1535,
+          "y": 3050,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 51.17,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 54.45,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/150_heartbeat_vs_poll.png",
+          "x": 2590,
+          "y": 3050,
+          "width": 928,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 55.15,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 59.25,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_card",
+          "type": "blueprint_exploded_layers",
+          "title": "DUAL-THREAD CONSUMER",
+          "layers": "BG HEARTBEAT THREAD,COORDINATOR PING,MAIN POLL() LOOP,BUSINESS PROCESSING",
+          "x": 3535,
+          "y": 3050,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 56.2,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 59.25,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/151_heartbeat_timeout.png",
+          "x": 4590,
+          "y": 3050,
+          "width": 940,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 59.95,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 65.65,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_card",
+          "type": "stat_odometer_counter",
+          "variant": "crimson",
+          "label": "HEARTBEAT TIMEOUT",
+          "prefix": "",
+          "suffix": " ms",
+          "decimals": 0,
+          "caption": "Crash detected -> partition evicted",
+          "keys": [
+            {
+              "t": 61.25,
+              "value": 0
+            },
+            {
+              "t": 62.95,
+              "value": 2400
+            }
+          ],
+          "x": 5535,
+          "y": 3050,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 61.1,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 65.65,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/152_poll_stall_evict.png",
+          "x": 6590,
+          "y": 3050,
+          "width": 937,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 66.35,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 71.05,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_card",
+          "type": "gauge_dial_meter",
+          "title": "COOKING POLL STALL",
+          "value": 3200,
+          "max": 3500,
+          "unit": "ms",
+          "status_text": "POLL STALLED -> EVICTED",
+          "accent": "#E11D2E",
+          "x": 7535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 67.5,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 71.05,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/153_poll_budget_rule.png",
+          "x": 6590,
+          "y": 4250,
+          "width": 940,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 71.75,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 76.95,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_card",
+          "type": "formula_chalkboard",
+          "title": "POLL BUDGET INVARIANT",
+          "equation": "batch_time < max.poll.interval.ms",
+          "steps": [
+            "01  Keep max.poll.records small",
+            "02  Never block poll() loop on slow I/O",
+            "03  Offload heavy work or pause()"
+          ],
+          "accent": "#FACC15",
+          "x": 7535,
+          "y": 4250,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 72.9,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 76.95,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/154_rebalance_storm.png",
+          "x": 4590,
+          "y": 4250,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 77.65,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.18
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 81.85,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_card",
+          "type": "domino_chain",
+          "title": "REBALANCE STORM CASCADE",
+          "steps": [
+            "SLOW COOK",
+            "EVICT",
+            "SHIFT",
+            "TIMEOUT",
+            "STORM"
+          ],
+          "accent": "#E11D2E",
+          "x": 5535,
+          "y": 4250,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 78.72,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 81.85,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/155_static_member_id.png",
+          "x": 2590,
+          "y": 4250,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 82.55,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.2
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 86.85,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_card",
+          "type": "myth_bust_shredder",
+          "claim": "MYTH: Pod restart always triggers rebalance.",
+          "fact": "FACT: group.instance.id keeps 0 rebalances.",
+          "x": 3535,
+          "y": 4250,
+          "width": 810,
+          "height": 400,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 83.65,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 86.85,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/156_group_epoch_fence.png",
+          "x": 590,
+          "y": 4250,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 87.55,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 1.8,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 92.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_card",
+          "type": "law_gazette_amendment",
+          "section": "GROUP EPOCH FENCE // KIP-848",
+          "oldText": "Zombie Epoch 1 chef commits stale offset.",
+          "newText": "Coordinator Epoch 2 shield rejects stale commit.",
+          "x": 1535,
+          "y": 4250,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 88.7,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 92.85,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s017_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/157_follower_fetch.png",
+          "x": 590,
+          "y": 5450,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 93.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 98.15,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s017_card",
+          "type": "sankey_money_flow",
+          "title": "AZ-LOCAL FOLLOWER FETCH",
+          "source": "ZONE-A",
+          "flows": "Local Follower:85,Cross-AZ Link:15",
+          "x": 1535,
+          "y": 5450,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 94.7,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 98.15,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s018_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/158_share_groups.png",
+          "x": 2590,
+          "y": 5450,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 98.85,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 105.35,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s018_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "KIP-932",
+          "seed": 136,
+          "x": 2590,
+          "y": 5450,
+          "width": 952,
+          "height": 946,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 100.35,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 105.35,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s018_card",
+          "type": "venn_overlap_diagram",
+          "title": "KIP-932 SHARE GROUPS (QUEUES)",
+          "left_label": "KAFKA LOG",
+          "right_label": "QUEUE WORKERS",
+          "center_label": "1 LANE -> N",
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 5450,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 100.0,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 105.35,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s019_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/159_poison_pill_block.png",
+          "x": 4590,
+          "y": 5450,
+          "width": 940,
+          "height": 868,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 106.05,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 111.05,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s019_card",
+          "type": "notification_stack",
+          "alerts": [
+            {
+              "app": "SLOT 5",
+              "time": "ERROR",
+              "text": "Corrupt JSON order — Poison Pill"
+            },
+            {
+              "app": "CONSUMER",
+              "time": "STUCK",
+              "text": "Crash loop on offset 5"
+            },
+            {
+              "app": "BACKLOG",
+              "time": "BLOCKED",
+              "text": "1,000 valid orders frozen behind"
+            }
+          ],
+          "x": 5535,
+          "y": 5450,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 107.2,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 111.05,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s020_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/160_dlt_escape_hatch.png",
+          "x": 6590,
+          "y": 5450,
+          "width": 925,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 111.75,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud"
+        },
+        {
+          "id": "s020_card",
+          "type": "receipt_ledger_roll",
+          "title": "DLT ESCAPE HATCH",
+          "ref": "orders.dlt",
+          "rows": [
+            {
+              "label": "Corrupt Slot 5",
+              "value": "-> orders.dlt"
+            },
+            {
+              "label": "Commit Offset",
+              "value": "ADVANCE"
+            },
+            {
+              "label": "1,000 Orders",
+              "value": "UNBLOCKED"
+            }
+          ],
+          "total_label": "PIPELINE STATUS",
+          "total_value": "FLOWING",
+          "accent": "#10B981",
+          "x": 7535,
+          "y": 5450,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 112.9,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.1
+          },
+          "sfx": "coin_clink"
+        }
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.0,
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 9.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 9.6,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 16.8,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 17.4,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 21.4,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 22.0,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 26.3,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 26.9,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 31.0,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 31.6,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 36.6,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 37.2,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 43.5,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 44.1,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 49.4,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 50.0,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 54.5,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 55.1,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 59.3,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 59.9,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 65.7,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 66.3,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 71.1,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 71.7,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 77.0,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 77.6,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 81.9,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 82.5,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 86.9,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 87.5,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 92.9,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 93.5,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 98.2,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 98.8,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 105.4,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 106.0,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 111.1,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 111.7,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 117.4,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        }
+      ],
+      "actions": [],
+      "cutaways": []
+    }
+  ]
+}

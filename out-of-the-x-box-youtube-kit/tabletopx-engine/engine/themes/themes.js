@@ -8,7 +8,8 @@
       name: "Out of the X Box",
       description: "Matte obsidian (#080709), charcoal (#141418), glowing crimson (#E11D2E), crisp white (#FFFFFF), spider-silk silver (#D0D4DC).",
       table_base: "#080709",
-      table_spotlight: "#141418",
+      table_spotlight: "#1E222B",
+      shadow_color: "#7A879E",
       surface_card: "#141418",
       surface_elevated: "#1C1C22",
       grid_line: "rgba(208, 212, 220, 0.085)",
@@ -35,6 +36,7 @@
       description: "Investigative slate-teal tabletop with warm newsprint paper and amber highlighters.",
       table_base: "#172C3A",
       table_spotlight: "#38586D",
+      shadow_color: "#000000",
       surface_card: "#1A2A35",
       surface_elevated: "#233745",
       grid_line: "rgba(220, 234, 241, 0.12)",
@@ -61,6 +63,7 @@
       description: "Editorial history desk with espresso walnut base, parchment stock, and ochre accents.",
       table_base: "#1B1511",
       table_spotlight: "#3A2D24",
+      shadow_color: "#000000",
       surface_card: "#231B16",
       surface_elevated: "#2F241D",
       grid_line: "rgba(242, 234, 216, 0.09)",
@@ -86,6 +89,7 @@
   const TOKEN_MAP = [
     ["table_base", "--table-base"],
     ["table_spotlight", "--table-spotlight"],
+    ["shadow_color", "--shadow-color"],
     ["surface_card", "--surface-card"],
     ["surface_elevated", "--surface-elevated"],
     ["grid_line", "--grid-line"],
@@ -132,6 +136,10 @@
       }
     }
     rootEl.dataset.themeId = resolved.id || "out_of_the_x_box";
+    const flood = typeof document !== "undefined" ? document.getElementById("shadowTintFlood") : null;
+    if (flood && resolved.shadow_color) {
+      flood.setAttribute("flood-color", String(resolved.shadow_color));
+    }
     return resolved;
   }
 

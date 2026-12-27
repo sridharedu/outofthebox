@@ -43,12 +43,14 @@
       return { node: wrap, nodes };
     },
     update(ctx, t, state) {
-      const base = U.num(ctx.item.enter_at, 0) + 0.15;
-      const stagger = U.num(ctx.item.stagger, 0.52);
+      const base = U.num(ctx.item.enter_at, 0) + 0.25;
+      const stagger = U.num(ctx.item.stagger, 0.58);
+      const ease = (window.TabletopMotion && window.TabletopMotion.coolApproach) || U.outCubic;
       state.nodes.forEach(({ card, idx }) => {
-        const p = U.outCubic(U.phase(t, base + idx * stagger, 0.34));
-        card.style.opacity = U.clamp(p * 1.8).toFixed(3);
-        card.style.transform = `translate3d(0, ${((1 - p) * -42).toFixed(1)}px, 0) scale(${U.lerp(0.95, 1, p).toFixed(3)})`;
+        const raw = U.phase(t, base + idx * stagger, 0.85);
+        const p = ease(raw);
+        card.style.opacity = U.outCubic(U.clamp(raw * 2.4)).toFixed(3);
+        card.style.transform = `translate3d(0, ${((1 - p) * -26).toFixed(1)}px, 0) scale(${U.lerp(0.97, 1, p).toFixed(3)})`;
       });
     },
   });

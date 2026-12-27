@@ -1,0 +1,1235 @@
+{
+  "meta": {
+    "title": "EP03 Kafka 4.0 CH16 — Operations, Presets & Kafka 4.0.0 Mastery",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 106.4,
+    "world_width": 8100,
+    "world_height": 4900,
+    "tableTilt": 2,
+    "theme": "obsidian",
+    "background": "#080709",
+    "sfx_gain_db": -24.0
+  },
+  "chapters": [
+    {
+      "id": "ch16",
+      "title": "Operations, Presets & Kafka 4.0.0 Mastery",
+      "mood": "reveal",
+      "duration": 106.4,
+      "items": [
+        {
+          "id": "s001_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/285_admin_client.png",
+          "x": 590,
+          "y": 650,
+          "width": 802,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 0.2,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 5.95,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s001_card",
+          "type": "index_card_stack",
+          "heading": "ADMINCLIENT API",
+          "stagger": 0.4,
+          "cards": [
+            {
+              "code": "01",
+              "text": "createTopics() & alterConfigs() via code"
+            },
+            {
+              "code": "02",
+              "text": "describeCluster() & listConsumerGroupOffsets()"
+            },
+            {
+              "code": "03",
+              "text": "GitOps automation without manual CLI SSH"
+            }
+          ],
+          "x": 1535,
+          "y": 650,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 1.3,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 5.95,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/286_rolling_upgrade.png",
+          "x": 2590,
+          "y": 650,
+          "width": 940,
+          "height": 868,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 6.65,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 12.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_card",
+          "type": "timeline_ribbon_scrub",
+          "title": "ZERO-DOWNTIME ROLLING UPGRADE",
+          "milestones": [
+            {
+              "date": "B1",
+              "label": "Upgrade -> Wait URP=0"
+            },
+            {
+              "date": "B2",
+              "label": "Upgrade -> Wait URP=0"
+            },
+            {
+              "date": "B3",
+              "label": "Upgrade -> Wait URP=0"
+            }
+          ],
+          "x": 3535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 7.8,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 12.85,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/287_disk_full_rescue.png",
+          "x": 4590,
+          "y": 650,
+          "width": 933,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 13.55,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 19.05,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "RESCUE",
+          "seed": 31,
+          "x": 4590,
+          "y": 650,
+          "width": 963,
+          "height": 946,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 15.05,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 19.05,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s003_card",
+          "type": "gauge_dial_meter",
+          "title": "DISK 90% FULL RESCUE",
+          "value": 90,
+          "max": 100,
+          "unit": "%",
+          "status_text": "LOWER retention.ms -> PURGE OLD SEGMENTS",
+          "accent": "#E11D2E",
+          "x": 5535,
+          "y": 650,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 14.7,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 19.05,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/288_4_step_triage.png",
+          "x": 6590,
+          "y": 650,
+          "width": 830,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 19.75,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 26.15,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_card",
+          "type": "domino_chain",
+          "title": "4-STEP INCIDENT TRIAGE",
+          "steps": [
+            "1. BRAIN/QUORUM",
+            "2. URP",
+            "3. DISK/CACHE",
+            "4. LAG"
+          ],
+          "accent": "#FACC15",
+          "x": 7535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 20.9,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 26.15,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/289_the_4_epochs.png",
+          "x": 6590,
+          "y": 1850,
+          "width": 940,
+          "height": 647,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 26.85,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 32.45,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_card",
+          "type": "org_chart_hierarchy",
+          "title": "THE 4 ZOMBIE-KILLER EPOCHS",
+          "root": "EPOCH FENCING",
+          "children": "CONTROLLER,LEADER,GROUP,PRODUCER",
+          "x": 7535,
+          "y": 1850,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 28.0,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 32.45,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/290_3_offset_pointers.png",
+          "x": 4590,
+          "y": 1850,
+          "width": 940,
+          "height": 629,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 33.15,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 38.55,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_ann",
+          "type": "sketch_annotation",
+          "shape": "box",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "GOLDEN",
+          "seed": 52,
+          "x": 4590,
+          "y": 1850,
+          "width": 970,
+          "height": 653,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 34.65,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 38.55,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s006_card",
+          "type": "formula_chalkboard",
+          "title": "THE GOLDEN OFFSET RULE",
+          "equation": "LSO <= HW <= LEO",
+          "steps": [
+            "01  LSO: Last Stable Offset (read_committed)",
+            "02  HW: High Watermark (replicated)",
+            "03  LEO: Log End Offset (leader tail)"
+          ],
+          "accent": "#10B981",
+          "x": 5535,
+          "y": 1850,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 34.3,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 38.55,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/291_producer_presets.png",
+          "x": 2590,
+          "y": 1850,
+          "width": 940,
+          "height": 650,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 39.25,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 45.95,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_card",
+          "type": "split_versus_card",
+          "left_kicker": "SPEED / THROUGHPUT",
+          "left_title": "ZSTD · LZ4",
+          "left_copy": "zstd for max ratio, lz4 for lowest latency.",
+          "right_kicker": "ZERO DATA LOSS",
+          "right_title": "acks=all",
+          "right_copy": "Combined with idempotence & linger tuning.",
+          "badge": "CFG",
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 1850,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 40.4,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 45.95,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/292_consumer_presets.png",
+          "x": 590,
+          "y": 1850,
+          "width": 940,
+          "height": 589,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 46.65,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.1,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 53.15,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_card",
+          "type": "blueprint_exploded_layers",
+          "title": "PRODUCTION CONSUMER PRESET",
+          "layers": "KIP-848 GROUP PROTOCOL,STATIC group.instance.id,MANUAL COMMIT + DLT",
+          "x": 1535,
+          "y": 1850,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 47.8,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 53.15,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/293_broker_presets.png",
+          "x": 590,
+          "y": 3050,
+          "width": 940,
+          "height": 784,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 53.85,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 60.75,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_card",
+          "type": "receipt_ledger_roll",
+          "title": "BROKER GOLD PRESET",
+          "ref": "KAFKA 4.0",
+          "rows": [
+            {
+              "label": "Metadata Mode",
+              "value": "Dedicated KRaft"
+            },
+            {
+              "label": "Memory Cache",
+              "value": "Large Page Cache"
+            },
+            {
+              "label": "Replication",
+              "value": "RF=3 · min.isr=2"
+            }
+          ],
+          "total_label": "DURABILITY",
+          "total_value": "PROD READY",
+          "accent": "#10B981",
+          "x": 1535,
+          "y": 3050,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 55.0,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 60.75,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/294_quickbite_complete.png",
+          "x": 2590,
+          "y": 3050,
+          "width": 940,
+          "height": 669,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 61.45,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 67.45,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_card",
+          "type": "sankey_money_flow",
+          "title": "QUICKBITE COMPLETE TOPOLOGY",
+          "source": "Checkout",
+          "flows": "5 Teams:85,DLT Safety:15",
+          "x": 3535,
+          "y": 3050,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 62.6,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 67.45,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/295_25ms_end_to_end.png",
+          "x": 4590,
+          "y": 3050,
+          "width": 940,
+          "height": 618,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 68.15,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 73.55,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "25 ms",
+          "seed": 87,
+          "x": 4590,
+          "y": 3050,
+          "width": 970,
+          "height": 642,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 69.65,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 73.55,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s011_card",
+          "type": "stat_odometer_counter",
+          "variant": "dark",
+          "label": "END-TO-END LATENCY",
+          "prefix": "",
+          "suffix": " ms",
+          "decimals": 0,
+          "caption": "Phone tap -> Kitchen display",
+          "keys": [
+            {
+              "t": 69.45,
+              "value": 120
+            },
+            {
+              "t": 71.15,
+              "value": 25
+            }
+          ],
+          "x": 5535,
+          "y": 3050,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 69.3,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 73.55,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/296_kafka_4_0_ready.png",
+          "x": 6590,
+          "y": 3050,
+          "width": 940,
+          "height": 720,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 74.25,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 81.35,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_card",
+          "type": "stamp_seal_badge",
+          "text": "KAFKA 4.0 READY",
+          "subtext": "NO ZOOKEEPER · KRAFT · JAVA 17 · KIP-848",
+          "color": "emerald",
+          "shape": "rect",
+          "x": 7535,
+          "y": 3050,
+          "width": 810,
+          "height": 410,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 75.4,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 81.35,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/297_10_invariants.png",
+          "x": 6590,
+          "y": 4250,
+          "width": 940,
+          "height": 691,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 82.05,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.03
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 85.65,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_card",
+          "type": "torn_paper_headline",
+          "variant": "light",
+          "label": "ZERO DOWNTIME",
+          "headline": "10 SAFETY INVARIANTS",
+          "subline": "Every QuickBite failure mode guarded by design.",
+          "x": 7535,
+          "y": 4250,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 82.98,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 85.65,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/298_1m_events_sec.png",
+          "x": 4590,
+          "y": 4250,
+          "width": 825,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 86.35,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.2
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 90.65,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_card",
+          "type": "bar_chart_race",
+          "title": "HORIZONTAL SCALE CEILING",
+          "unit": "K/s",
+          "decimals": 0,
+          "bars": [
+            {
+              "label": "Single Broker",
+              "value": 250
+            },
+            {
+              "label": "4-Broker Cluster",
+              "value": 1000,
+              "highlight": true
+            }
+          ],
+          "x": 5535,
+          "y": 4250,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 87.45,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 90.65,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/299_zero_loss_scorecard.png",
+          "x": 2590,
+          "y": 4250,
+          "width": 940,
+          "height": 883,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 91.35,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 98.65,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_card",
+          "type": "ratio_split_meter",
+          "title": "FINAL SCORECARD · 0 LOSS · 0 DUP · 0 FREEZE",
+          "left_label": "PIZZAS DELIVERED (100%)",
+          "right_label": "ERRORS",
+          "left_pct": 100,
+          "x": 3535,
+          "y": 4250,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 92.5,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 98.65,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/300_kafka_4_0_mastered.png",
+          "x": 590,
+          "y": 4250,
+          "width": 748,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 99.35,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.1,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "page_flip"
+        },
+        {
+          "id": "s016_card",
+          "type": "kinetic_title_stamp",
+          "chapter_num": "EP03 COMPLETE",
+          "headline": "KAFKA 4.0.0 MASTERED",
+          "highlight_x": "A -> Z",
+          "subtitle": "From 5 tangled wires to 1M events/sec.",
+          "accent": "#10B981",
+          "x": 1535,
+          "y": 4250,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 100.5,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.1
+          },
+          "sfx": "stamp_hit"
+        }
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.0,
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 6.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 6.6,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 12.9,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 13.5,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 19.1,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 19.7,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 26.2,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 26.8,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 32.5,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 33.1,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 38.6,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 39.2,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 46.0,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 46.6,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 53.2,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 53.8,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 60.8,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 61.4,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 67.5,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 68.1,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 73.6,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 74.2,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 81.4,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 82.0,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 85.7,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 86.3,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 90.7,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 91.3,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 98.7,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 99.3,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 106.4,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        }
+      ],
+      "actions": [],
+      "cutaways": []
+    }
+  ]
+}

@@ -1,0 +1,1501 @@
+{
+  "meta": {
+    "title": "EP03 Kafka 4.0 Chunk 06 — Replication, High Watermark & ISR",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 116.5,
+    "world_width": 8100,
+    "world_height": 6100,
+    "tableTilt": 2,
+    "theme": "obsidian",
+    "background": "#080709",
+    "sfx_gain_db": -24.0
+  },
+  "chapters": [
+    {
+      "id": "ch06",
+      "title": "Replication, High Watermark, ISR & Elections",
+      "mood": "analytical",
+      "duration": 116.5,
+      "items": [
+        {
+          "id": "s081_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/081_balanced_crowns.png",
+          "x": 590,
+          "y": 650,
+          "width": 940,
+          "height": 916,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 0.2,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.2
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 10.25,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s081_card",
+          "type": "org_chart_hierarchy",
+          "title": "BALANCED LEADER CROWNS",
+          "root": "QUICKBITE CLUSTER",
+          "children": "B1: P0+P3,B2: P1,B3: P2",
+          "x": 1535,
+          "y": 650,
+          "width": 810,
+          "height": 470,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 1.45,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 10.25,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s082_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/082_follower_pull.png",
+          "x": 2590,
+          "y": 650,
+          "width": 937,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 10.95,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.85
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 14.05,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s082_card",
+          "type": "domino_chain",
+          "title": "FOLLOWER PULL PROTOCOL",
+          "steps": [
+            "FOLLOWER",
+            "FETCH REQ",
+            "LEADER",
+            "LOCAL WRITE"
+          ],
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 11.64,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 0.95
+          },
+          "sfx": "card_thud",
+          "exit_at": 14.05,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s083_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/083_offset_step_0.png",
+          "x": 4590,
+          "y": 650,
+          "width": 940,
+          "height": 912,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 14.75,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.35,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 20.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s083_card",
+          "type": "receipt_ledger_roll",
+          "title": "OFFSET STEP 0 // INITIAL",
+          "ref": "SLOT 0",
+          "rows": [
+            {
+              "label": "Leader LEO",
+              "value": "0"
+            },
+            {
+              "label": "Followers LEO",
+              "value": "0"
+            },
+            {
+              "label": "High Watermark",
+              "value": "0"
+            }
+          ],
+          "total_label": "VISIBLE",
+          "total_value": "0",
+          "accent": "#38BDF8",
+          "x": 5535,
+          "y": 650,
+          "width": 810,
+          "height": 480,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 16.05,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.05
+          },
+          "sfx": "paper_slap",
+          "exit_at": 20.85,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s084_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/084_offset_step_1.png",
+          "x": 6590,
+          "y": 650,
+          "width": 940,
+          "height": 912,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 21.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.3
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 26.65,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s084_card",
+          "type": "stat_odometer_counter",
+          "variant": "dark",
+          "label": "STEP 1: LEADER WRITES PIZZA 0",
+          "prefix": "LEO = ",
+          "suffix": " (HW=0)",
+          "decimals": 0,
+          "caption": "Consumers cannot read unreplicated records yet",
+          "keys": [
+            {
+              "t": 22.83,
+              "value": 0
+            },
+            {
+              "t": 24.68,
+              "value": 1
+            }
+          ],
+          "x": 7535,
+          "y": 650,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 22.68,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.0
+          },
+          "sfx": "coin_clink",
+          "exit_at": 26.65,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s085_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/085_offset_step_2.png",
+          "x": 6590,
+          "y": 1850,
+          "width": 940,
+          "height": 915,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 27.35,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "tape_rip",
+          "exit_at": 31.25,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s085_card",
+          "type": "ratio_split_meter",
+          "title": "STEP 2: FOLLOWERS COPY PIZZA 0",
+          "left_label": "B2 & B3 LEO = 1",
+          "right_label": "LAG = 0",
+          "left_pct": 100,
+          "x": 7535,
+          "y": 1850,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 28.21,
+          "enter": {
+            "style": "pop",
+            "duration": 0.7
+          },
+          "sfx": "switch_click",
+          "exit_at": 31.25,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s086_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/086_offset_step_3.png",
+          "x": 4590,
+          "y": 1850,
+          "width": 940,
+          "height": 918,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 31.95,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 36.35,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s086_card",
+          "type": "stat_odometer_counter",
+          "variant": "crimson",
+          "label": "STEP 3: HIGH WATERMARK ADVANCES",
+          "prefix": "HW = ",
+          "suffix": " COMMITTED",
+          "decimals": 0,
+          "caption": "Next fetch ping confirms all replicas at 1",
+          "keys": [
+            {
+              "t": 33.07,
+              "value": 0
+            },
+            {
+              "t": 34.92,
+              "value": 1
+            }
+          ],
+          "x": 5535,
+          "y": 1850,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 32.92,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 0.95
+          },
+          "sfx": "coin_clink",
+          "exit_at": 36.35,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s086_sketch",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#10B981",
+          "stroke_width": 8,
+          "draw_duration": 0.65,
+          "label": "HW = 1",
+          "seed": 103,
+          "x": 4590,
+          "y": 1850,
+          "width": 976,
+          "height": 944,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 34.61,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 36.35,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s087_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/087_hw_read_wall.png",
+          "x": 2590,
+          "y": 1850,
+          "width": 940,
+          "height": 891,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 37.05,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 42.45,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s087_card",
+          "type": "stamp_seal_badge",
+          "text": "HW READ WALL",
+          "subtext": "UNREPLICATED ORDERS BLOCKED",
+          "color": "emerald",
+          "shape": "rect",
+          "x": 3535,
+          "y": 1850,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 38.24,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 42.45,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s088_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/088_isr_sync_roster.png",
+          "x": 590,
+          "y": 1850,
+          "width": 934,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 43.15,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 47.75,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s088_card",
+          "type": "pie_donut_breakdown",
+          "title": "IN-SYNC REPLICA (ISR) ROSTER",
+          "center_label": "3 / 3",
+          "center_sub": "IN SYNC",
+          "donut": true,
+          "slices": [
+            {
+              "label": "Broker 1",
+              "value": 34
+            },
+            {
+              "label": "Broker 2",
+              "value": 33
+            },
+            {
+              "label": "Broker 3",
+              "value": 33
+            }
+          ],
+          "x": 1535,
+          "y": 1850,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 44.17,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "card_thud",
+          "exit_at": 47.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s089_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/089_isr_shrink.png",
+          "x": 590,
+          "y": 3050,
+          "width": 862,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 48.45,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.2
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 53.35,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s089_card",
+          "type": "bar_chart_race",
+          "title": "ISR SHRINK — BROKER 2 SLOW",
+          "unit": "%",
+          "decimals": 0,
+          "bars": [
+            {
+              "label": "Broker 1 (ISR)",
+              "value": 100,
+              "highlight": true
+            },
+            {
+              "label": "Broker 3 (ISR)",
+              "value": 100,
+              "highlight": true
+            },
+            {
+              "label": "Broker 2 (DROPPED)",
+              "value": 28
+            }
+          ],
+          "x": 1535,
+          "y": 3050,
+          "width": 810,
+          "height": 450,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 49.53,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.9
+          },
+          "sfx": "card_thud",
+          "exit_at": 53.35,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s090_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/090_urp_warning.png",
+          "x": 2590,
+          "y": 3050,
+          "width": 844,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 54.05,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.85
+          },
+          "breeze": true,
+          "sfx": "tape_rip",
+          "exit_at": 58.35,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s090_card",
+          "type": "torn_paper_headline",
+          "variant": "amber",
+          "label": "CLUSTER ALERT",
+          "headline": "URP WARNING LIT",
+          "subline": "Under-Replicated Partitions — fault tolerance lowered",
+          "x": 3535,
+          "y": 3050,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 55.0,
+          "enter": {
+            "style": "stamp",
+            "duration": 0.85
+          },
+          "sfx": "paper_slap",
+          "exit_at": 58.35,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s091_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/091_isr_expand.png",
+          "x": 4590,
+          "y": 3050,
+          "width": 910,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 59.05,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.3
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 63.45,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s091_card",
+          "type": "gauge_dial_meter",
+          "title": "ISR EXPANDED BACK TO 3/3",
+          "value": 100,
+          "max": 100,
+          "unit": "%",
+          "status_text": "BROKER 2 SYNCED · URP CLEARED",
+          "accent": "#10B981",
+          "x": 5535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 60.02,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.1
+          },
+          "sfx": "switch_click",
+          "exit_at": 63.45,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s092_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/092_clean_election.png",
+          "x": 6590,
+          "y": 3050,
+          "width": 909,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 64.15,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.85
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 69.25,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s092_card",
+          "type": "notification_stack",
+          "alerts": [
+            {
+              "app": "LEADER B1",
+              "time": "CRASH",
+              "text": "Leader offline unexpectedly"
+            },
+            {
+              "app": "CLEAN ELECTION",
+              "time": "+5ms",
+              "text": "In-sync Broker 2 takes crown safely"
+            }
+          ],
+          "x": 7535,
+          "y": 3050,
+          "width": 810,
+          "height": 500,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 65.28,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 69.25,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s093_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/093_leader_epoch.png",
+          "x": 6590,
+          "y": 4250,
+          "width": 894,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 69.95,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 2.35,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 77.65,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s093_card",
+          "type": "timeline_ribbon_scrub",
+          "title": "LEADER EPOCH TAIL TRUNCATION",
+          "milestones": [
+            {
+              "date": "EPOCH 1",
+              "label": "B1 Crashes"
+            },
+            {
+              "date": "EPOCH 2",
+              "label": "B2 Crowned"
+            },
+            {
+              "date": "REBOOT",
+              "label": "B1 Trims Tail"
+            }
+          ],
+          "x": 7535,
+          "y": 4250,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 71.25,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.75
+          },
+          "sfx": "page_flip",
+          "exit_at": 77.65,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s094_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/094_unclean_false.png",
+          "x": 4590,
+          "y": 4250,
+          "width": 810,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 78.35,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.3
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 85.65,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s094_card",
+          "type": "law_gazette_amendment",
+          "section": "UNCLEAN.LEADER.ELECTION = FALSE",
+          "oldText": "Promote out-of-sync broker when all ISR nodes fail.",
+          "newText": "Keep partition offline until a clean ISR replica returns.",
+          "x": 5535,
+          "y": 4250,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 79.65,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.05
+          },
+          "sfx": "paper_slap",
+          "exit_at": 85.65,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s094_sketch",
+          "type": "sketch_annotation",
+          "shape": "box",
+          "color": "#10B981",
+          "stroke_width": 8,
+          "draw_duration": 0.65,
+          "label": "NO DATA LOSS",
+          "seed": 111,
+          "x": 4590,
+          "y": 4250,
+          "width": 846,
+          "height": 948,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 82.6,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 85.65,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s095_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/095_unclean_true.png",
+          "x": 2590,
+          "y": 4250,
+          "width": 940,
+          "height": 824,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 86.35,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "tape_rip",
+          "exit_at": 91.05,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s095_card",
+          "type": "torn_paper_headline",
+          "variant": "crimson",
+          "label": "UNCLEAN = TRUE",
+          "headline": "COMMITTED DATA ERASED",
+          "subline": "Lagging broker overwrites confirmed orders",
+          "x": 3535,
+          "y": 4250,
+          "width": 810,
+          "height": 370,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 87.39,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.0
+          },
+          "sfx": "paper_slap",
+          "exit_at": 91.05,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s096_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/096_eligible_replicas.png",
+          "x": 590,
+          "y": 4250,
+          "width": 940,
+          "height": 921,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 91.75,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 96.35,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s096_card",
+          "type": "magnifying_glass_scan",
+          "header": "ELIGIBLE LEADER REPLICAS (ELR)",
+          "body_text": "Kafka persists the last in-sync replica set in metadata so recovery never elects an unsafe lagging copy.",
+          "focus_label": "ELR GUARD",
+          "accent": "#10B981",
+          "x": 1535,
+          "y": 4250,
+          "width": 810,
+          "height": 410,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 92.77,
+          "enter": {
+            "style": "pop",
+            "duration": 0.7
+          },
+          "sfx": "soft_whoosh",
+          "exit_at": 96.35,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s097_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/097_preferred_leader.png",
+          "x": 590,
+          "y": 5450,
+          "width": 940,
+          "height": 803,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 97.05,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.95
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 100.15,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s097_card",
+          "type": "stamp_seal_badge",
+          "text": "PREFERRED LEADER",
+          "subtext": "FIRST IN REPLICA LIST",
+          "color": "amber",
+          "shape": "rect",
+          "x": 1535,
+          "y": 5450,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 97.74,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 0.95
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 100.15,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s098_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/098_leader_rebalance.png",
+          "x": 2590,
+          "y": 5450,
+          "width": 940,
+          "height": 889,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 100.85,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 105.65,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s098_card",
+          "type": "process_cycle_wheel",
+          "title": "PREFERRED LEADER REBALANCE",
+          "center_label": "P1 HOME",
+          "nodes": [
+            "B2 RECOVERS",
+            "ISR SYNC",
+            "CROWN RETURNS",
+            "BALANCED"
+          ],
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 5450,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 101.91,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "soft_whoosh",
+          "exit_at": 105.65,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s099_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/099_move_partition.png",
+          "x": 4590,
+          "y": 5450,
+          "width": 940,
+          "height": 842,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 106.35,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "soft_whoosh",
+          "exit_at": 110.35,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s099_card",
+          "type": "split_versus_card",
+          "left_kicker": "BEFORE",
+          "left_title": "3 BROKERS LOADED",
+          "left_copy": "Hot partitions concentrated on B1-B3.",
+          "right_kicker": "ADD BROKER 4",
+          "right_title": "ZERO-DOWNTIME MOVE",
+          "right_copy": "Live partition reassignment balances cluster.",
+          "badge": "->",
+          "accent": "#10B981",
+          "x": 5535,
+          "y": 5450,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 107.23,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.0
+          },
+          "sfx": "paper_slap",
+          "exit_at": 110.35,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s100_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/100_backfill_throttle.png",
+          "x": 6590,
+          "y": 5450,
+          "width": 922,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 111.05,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 0.95
+          },
+          "breeze": true,
+          "sfx": "tape_rip"
+        },
+        {
+          "id": "s100_card",
+          "type": "sankey_money_flow",
+          "title": "BACKFILL THROTTLE VALVE",
+          "source": "100% NIC",
+          "flows": "LiveIO:80,Backfill:20",
+          "x": 7535,
+          "y": 5450,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0,
+          "z_index": 26,
+          "enter_at": 112.13,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 0.75
+          },
+          "sfx": "paper_slap"
+        }
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.0,
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 10.3,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 10.95,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 14.1,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 14.75,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 20.9,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 21.55,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 26.7,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 27.35,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 31.3,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 31.95,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 36.4,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 37.05,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 42.5,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 43.15,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 47.8,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 48.45,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 53.4,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 54.05,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 58.4,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 59.05,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 63.5,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 64.15,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 69.3,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 69.95,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 77.7,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 78.35,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 85.7,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 86.35,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 91.1,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 91.75,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 96.4,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 97.05,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 100.2,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 100.85,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 105.7,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 106.35,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 110.4,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 111.05,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 116.5,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        }
+      ],
+      "actions": [],
+      "cutaways": []
+    }
+  ]
+}

@@ -12,6 +12,9 @@ COMMANDS: dict[str, tuple[str, list[str]]] = {
     "render": ("render.py", []),
     "validate": ("validate.py", []),
     "new-episode": ("new_episode.py", []),
+    "ingest-media": ("ingest_media.py", []),
+    "capture-evidence": ("capture_evidence.py", []),
+    "direct": ("auto_director.py", []),
     "parse-ssml": ("ssml_parser.py", []),
     "prep-media": ("prep_media.py", []),
     "build-presets": ("build_presets.py", []),
@@ -24,6 +27,8 @@ COMMANDS: dict[str, tuple[str, list[str]]] = {
     "extract-docs": ("extract_docs.py", []),
     "export-subs": ("export_subs.py", []),
     "fetch-vendors": ("fetch_vendors.py", []),
+    "studio": ("studio.py", []),
+    "studio-thumbs": ("studio_thumbs.py", []),
 }
 
 

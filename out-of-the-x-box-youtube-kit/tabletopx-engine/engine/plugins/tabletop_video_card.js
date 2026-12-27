@@ -48,8 +48,10 @@
       return { node: card, video };
     },
     update(ctx, t, state) {
-      if (state.video) {
-        const offset = Math.max(0, t - U.num(ctx.item.enter_at, 0));
+      if (state.video && !ctx.asyncRender) {
+        const raw = U.num(ctx.item.media_start, 0) + Math.max(0, t - U.num(ctx.item.enter_at, 0));
+        const vDur = Number.isFinite(state.video.duration) && state.video.duration > 0 ? state.video.duration : 0;
+        const offset = ctx.item.loop && vDur > 0.05 ? (raw % vDur) : raw;
         if (Math.abs(state.video.currentTime - offset) > 0.016) {
           try { state.video.currentTime = offset; } catch {}
         }

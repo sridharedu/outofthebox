@@ -54,9 +54,11 @@ Each item has its own shadow and paper pair in the same layer. The pair stack fo
 - `engine/renderer.js` is the single pure-time scene evaluator exposed as `window.__renderFrame(frameIndex, fps)`.
 - `engine/motion.js` provides deterministic entrance, landing, shadow, move, coin-pile, conveyor and card-bend calculations.
 - `engine/renderer.html` and `engine/styles.css` contain the paper, tabletop, controls, and fixed viewport.
-- `engine/foley_synth.py` creates the five deterministic dry foley sounds in `engine/sfx/`.
+- `engine/foley_synth.py` creates the 11 deterministic dry foley sounds in `engine/sfx/` (`paper_slap`, `card_thud`, `marker_swipe`, `mouse_click`, `soft_whoosh`, `page_flip`, `tape_rip`, `stamp_hit`, `coin_clink`, `switch_click`, `chapter_stinger`).
+- `engine/ingest_media.py` handles safe local media intake (images, PDFs, saved HTML, audio, video), optional explicit `--fetch-url` capture with SHA-256 + `SOURCES.md`, and deterministic beat mapping with human review (`--approve` / `--reject`).
+- `audio/audio_manifest.json` defines canonical Track 2 mood BGM (`bgm/{tension,mystery,analytical,reveal,calm}/`), Track 4 `room_tone/`, target levels, ducking, crossfades, and timed-silence fallback when a mood has no track.
 - `engine/textures/` contains local teal tabletop and paper-relief texture maps used by the renderer.
-- `engine/render.py` validates the storyboard, captures frame-addressed segments, resumes hash-verified work, mixes one bounded-memory foley bus, and muxes optional voiceover.
+- `engine/render.py` validates the storyboard strictly offline (rejecting remote URLs), captures frame-addressed segments, resumes hash-verified work, mixes the bounded-memory foley bus + timeline-aware BGM mood bed + room tone + narration, and exports `.en.srt` + `.chapters.txt`.
 - `episodes/` stores declarative storyboards and their source assets.
 - `docs/library_scan.md` records the reusable local engines and pipelines reviewed before this build.
 - `docs/reference_breakdown.md` records visual lessons from the user-provided reference and how this project applies them with original assets.

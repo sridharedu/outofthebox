@@ -19,14 +19,16 @@
       <feComposite in="matte" in2="expanded" operator="in" result="outline"></feComposite>
       <feMerge><feMergeNode in="outline"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
     </filter>
+    <filter id="shadowTint" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feFlood id="shadowTintFlood" flood-color="#7A879E" result="tint"></feFlood>
+      <feComposite in="tint" in2="SourceAlpha" operator="in"></feComposite>
+    </filter>
   </svg>
 
   <main id="viewport" aria-label="TabletopX animation viewport">
     <div id="world">
       <div id="layer-table" class="world-layer">
-        <div class="table-vignette"></div>
         <div class="table-texture"></div>
-        <div class="table-grain"></div>
         <svg class="corner-web corner-web-tl" viewBox="0 0 360 360" aria-hidden="true">
           <g fill="none" stroke="currentColor" stroke-width="1.2">
             <path d="M0 0 L340 40 M0 0 L310 140 M0 0 L240 240 M0 0 L140 310 M0 0 L40 340"/>
@@ -52,6 +54,8 @@
       <div id="layer-items" class="world-layer"></div>
       <div id="layer-transfers" class="world-layer"></div>
     </div>
+    <div class="viewport-vignette" aria-hidden="true"></div>
+    <div class="viewport-grain" aria-hidden="true"></div>
     <div class="desk-horizon-stripe" aria-hidden="true"></div>
     <div id="layer-cutaways" aria-hidden="true"></div>
     <div id="hud" aria-hidden="true"><span id="watermark"></span></div>
@@ -67,7 +71,8 @@
 
   <script src="vendor/vendors.js"></script>
   <script src="themes/themes.js"></script>
-  <script src="motion.js"></script>
+  <script src="motion.js?v=lens2"></script>
+  <script src="kinetics.js"></script>
   <script src="components.js"></script>
   <script src="plugins/utils.js"></script>
   <script src="plugins/registry.js"></script>

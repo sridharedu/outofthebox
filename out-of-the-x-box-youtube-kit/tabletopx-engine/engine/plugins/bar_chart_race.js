@@ -15,6 +15,7 @@
     propsSchema: {
       title: { type: "string", default: "MARKET SHARE (%)" },
       unit: { type: "string", default: "%" },
+      decimals: { type: "number", default: 0 },
       bars: { type: "json", default: [] },
     },
     sampleProps: {
@@ -64,11 +65,13 @@
       const start = U.num(item.enter_at, 0) + 0.25;
       const prefix = item.prefix || "";
       const unit = item.unit || "";
+      const dec = Math.max(0, Math.min(3, Math.floor(U.num(item.decimals, 0))));
       state.rows.forEach((r) => {
         const p = U.outCubic(U.phase(t, start + r.idx * 0.16, 0.9));
         const pct = (r.target / r.maxVal) * 100 * p;
         r.fill.style.width = `${pct.toFixed(2)}%`;
-        r.val.textContent = `${prefix}${Math.round(r.target * p)}${unit}`;
+        const valNum = r.target * p;
+        r.val.textContent = `${prefix}${dec > 0 ? valNum.toFixed(dec) : Math.round(valNum)}${unit}`;
       });
     },
   });

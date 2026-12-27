@@ -1,0 +1,1486 @@
+{
+  "meta": {
+    "title": "EP03 Kafka 4.0 CH13 — Kafka Streams, State Stores, Windows & Queries",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 114.6,
+    "world_width": 8100,
+    "world_height": 6100,
+    "tableTilt": 2,
+    "theme": "obsidian",
+    "background": "#080709",
+    "sfx_gain_db": -24.0
+  },
+  "chapters": [
+    {
+      "id": "ch13",
+      "title": "Kafka Streams, State Stores, Windows & Queries",
+      "mood": "reveal",
+      "duration": 114.6,
+      "items": [
+        {
+          "id": "s001_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/221_streams_library.png",
+          "x": 590,
+          "y": 650,
+          "width": 940,
+          "height": 920,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 0.2,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 10.95,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s001_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "LIBRARY",
+          "seed": 17,
+          "x": 590,
+          "y": 650,
+          "width": 970,
+          "height": 944,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 1.7,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 10.95,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s001_card",
+          "type": "myth_bust_shredder",
+          "claim": "MYTH: Stream processing needs a separate Spark/Flink cluster.",
+          "fact": "FACT: Kafka Streams runs inside your Java microservice.",
+          "x": 1535,
+          "y": 650,
+          "width": 810,
+          "height": 400,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 1.3,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 10.95,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/222_topology_dag.png",
+          "x": 2590,
+          "y": 650,
+          "width": 893,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 11.65,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 17.45,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s002_card",
+          "type": "domino_chain",
+          "title": "STREAMS DAG TOPOLOGY",
+          "steps": [
+            "SOURCE",
+            "FILTER",
+            "AGGREGATE",
+            "SINK"
+          ],
+          "accent": "#38BDF8",
+          "x": 3535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 12.8,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 17.45,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/223_kstream_events.png",
+          "x": 4590,
+          "y": 650,
+          "width": 940,
+          "height": 771,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 18.15,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.18
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 22.35,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s003_card",
+          "type": "torn_paper_headline",
+          "variant": "light",
+          "label": "APPEND EVENT STREAM",
+          "headline": "KStream = EVERY ORDER",
+          "subline": "Each pizza order is an immutable, independent record.",
+          "x": 5535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 19.23,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 22.35,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/224_ktable_state.png",
+          "x": 6590,
+          "y": 650,
+          "width": 940,
+          "height": 703,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 23.05,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 28.15,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s004_card",
+          "type": "timeline_ribbon_scrub",
+          "title": "KTable LIVE UPSERT STATE (ORDER 101)",
+          "milestones": [
+            {
+              "date": "T1",
+              "label": "PLACED"
+            },
+            {
+              "date": "T2",
+              "label": "BAKING"
+            },
+            {
+              "date": "T3",
+              "label": "DELIVERED"
+            }
+          ],
+          "x": 7535,
+          "y": 650,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 24.2,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 28.15,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/225_globalktable.png",
+          "x": 6590,
+          "y": 1850,
+          "width": 940,
+          "height": 853,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 28.85,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 33.45,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s005_card",
+          "type": "ratio_split_meter",
+          "title": "GlobalKTable FULL BROADCAST",
+          "left_label": "MENU TABLE IN EVERY POD",
+          "right_label": "SHARD",
+          "left_pct": 100,
+          "x": 7535,
+          "y": 1850,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 30.0,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 33.45,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/226_stream_table_dual.png",
+          "x": 4590,
+          "y": 1850,
+          "width": 940,
+          "height": 913,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 34.15,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 39.75,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s006_ann",
+          "type": "sketch_annotation",
+          "shape": "box",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "DUALITY",
+          "seed": 52,
+          "x": 4590,
+          "y": 1850,
+          "width": 970,
+          "height": 937,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 35.65,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 39.75,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s006_card",
+          "type": "split_versus_card",
+          "left_kicker": "STREAM -> TABLE",
+          "left_title": "AGGREGATE / COUNT",
+          "left_copy": "Summing a KStream produces a live KTable.",
+          "right_kicker": "TABLE -> STREAM",
+          "right_title": "toStream() CHANGELOG",
+          "right_copy": "Emitting KTable updates produces a KStream.",
+          "badge": "<->",
+          "accent": "#FACC15",
+          "x": 5535,
+          "y": 1850,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 35.3,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 39.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/227_stateless_ops.png",
+          "x": 2590,
+          "y": 1850,
+          "width": 940,
+          "height": 902,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 40.45,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.08
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 44.25,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s007_card",
+          "type": "stamp_seal_badge",
+          "text": "STATELESS",
+          "subtext": "filter() · map() · flatMap() IN RAM ONLY",
+          "color": "emerald",
+          "shape": "rect",
+          "x": 3535,
+          "y": 1850,
+          "width": 810,
+          "height": 410,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 41.42,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 44.25,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/228_stateful_ops.png",
+          "x": 590,
+          "y": 1850,
+          "width": 862,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 44.95,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 49.05,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s008_card",
+          "type": "index_card_stack",
+          "heading": "STATEFUL OPERATIONS",
+          "stagger": 0.4,
+          "cards": [
+            {
+              "code": "01",
+              "text": "count() & aggregate() — running totals"
+            },
+            {
+              "code": "02",
+              "text": "join() — correlate two streams by key"
+            },
+            {
+              "code": "03",
+              "text": "Requires local persistent StateStore"
+            }
+          ],
+          "x": 1535,
+          "y": 1850,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 46.0,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 49.05,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/229_rocksdb_store.png",
+          "x": 590,
+          "y": 3050,
+          "width": 901,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 49.75,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 54.85,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s009_card",
+          "type": "blueprint_exploded_layers",
+          "title": "EMBEDDED ROCKSDB SSD STORE",
+          "layers": "MEMTABLE (RAM),BLOCK CACHE,LSM-TREE SST FILES (NVME SSD),GBs OF LOCAL STATE",
+          "x": 1535,
+          "y": 3050,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 50.9,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 54.85,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/230_changelog_topic.png",
+          "x": 2590,
+          "y": 3050,
+          "width": 899,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 55.55,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 61.95,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s010_card",
+          "type": "process_cycle_wheel",
+          "title": "FAULT-TOLERANT CHANGELOG",
+          "center_label": "RESTORE",
+          "nodes": [
+            "WRITE STATE",
+            "COMPACT LOG",
+            "POD CRASH",
+            "REBUILD"
+          ],
+          "accent": "#10B981",
+          "x": 3535,
+          "y": 3050,
+          "width": 810,
+          "height": 450,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 56.7,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 61.95,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/231_standby_replica.png",
+          "x": 4590,
+          "y": 3050,
+          "width": 916,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 62.65,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 67.25,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s011_card",
+          "type": "balance_scale_tilt",
+          "title": "num.standby.replicas = 1",
+          "left_label": "COLD REBUILD",
+          "left_value": 45,
+          "right_label": "WARM STANDBY",
+          "right_value": 2,
+          "unit": "s",
+          "accent": "#10B981",
+          "x": 5535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 63.8,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 67.25,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/232_repartition_topic.png",
+          "x": 6590,
+          "y": 3050,
+          "width": 940,
+          "height": 886,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 67.95,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.08
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 71.75,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s012_card",
+          "type": "magnifying_glass_scan",
+          "header": "KEY CHANGE // REPARTITION",
+          "body_text": "Calling selectKey() marks the stream for repartitioning; Kafka auto-creates an internal shuffle topic.",
+          "focus_label": "SHUFFLE TOPIC",
+          "accent": "#FACC15",
+          "x": 7535,
+          "y": 3050,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 68.92,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 71.75,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/233_co_partitioning.png",
+          "x": 6590,
+          "y": 4250,
+          "width": 881,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 72.45,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 76.95,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s013_card",
+          "type": "law_gazette_amendment",
+          "section": "STREAM JOIN REQUIREMENT",
+          "oldText": "Topic A (4p) JOIN Topic B (6p) -> TopologyException",
+          "newText": "Co-partitioned: same partition count & keyer",
+          "x": 7535,
+          "y": 4250,
+          "width": 810,
+          "height": 420,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 73.6,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 76.95,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/234_event_vs_proc_time.png",
+          "x": 4590,
+          "y": 4250,
+          "width": 940,
+          "height": 876,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 77.65,
+          "enter": {
+            "style": "feather_drop",
+            "duration": 1.56,
+            "lensCover": true,
+            "approachEnd": 0.58
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 82.15,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s014_card",
+          "type": "quote_monolith_card",
+          "quote": "Event Time = when the customer tapped Order. Processing Time = when the worker read it.",
+          "author": "TIMESTAMP EXTRACTOR",
+          "source": "Kafka Streams Core",
+          "accent": "#38BDF8",
+          "x": 5535,
+          "y": 4250,
+          "width": 810,
+          "height": 390,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 78.8,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 82.15,
+          "exit": {
+            "style": "slide_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/235_tumbling_window.png",
+          "x": 2590,
+          "y": 4250,
+          "width": 940,
+          "height": 697,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 82.85,
+          "enter": {
+            "style": "pin_anchor",
+            "duration": 1.13
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 86.85,
+          "exit": {
+            "style": "page_peel",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s015_card",
+          "type": "bar_chart_race",
+          "title": "TUMBLING WINDOW (5m FIXED)",
+          "unit": "m",
+          "decimals": 0,
+          "bars": [
+            {
+              "label": "00:00-00:05",
+              "value": 5,
+              "highlight": true
+            },
+            {
+              "label": "00:05-00:10",
+              "value": 5
+            },
+            {
+              "label": "00:10-00:15",
+              "value": 5
+            }
+          ],
+          "x": 3535,
+          "y": 4250,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": -0.6,
+          "z_index": 26,
+          "enter_at": 83.88,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.15
+          },
+          "sfx": "coin_clink",
+          "exit_at": 86.85,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/236_hopping_window.png",
+          "x": 590,
+          "y": 4250,
+          "width": 940,
+          "height": 844,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 87.55,
+          "enter": {
+            "style": "map_unfold",
+            "duration": 1.18
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 91.75,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s016_card",
+          "type": "heatmap_matrix_grid",
+          "title": "HOPPING WINDOW (5m SIZE · 1m ADVANCE)",
+          "rows": 3,
+          "cols": 6,
+          "x": 1535,
+          "y": 4250,
+          "width": 810,
+          "height": 440,
+          "rest_rotate": 0.6,
+          "z_index": 27,
+          "enter_at": 88.62,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "stamp_hit",
+          "exit_at": 91.75,
+          "exit": {
+            "style": "fade",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s017_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/237_session_window.png",
+          "x": 590,
+          "y": 5450,
+          "width": 940,
+          "height": 845,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 92.45,
+          "enter": {
+            "style": "popup_hinge",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "card_thud",
+          "exit_at": 98.05,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s017_ann",
+          "type": "sketch_annotation",
+          "shape": "circle",
+          "color": "#E11D2E",
+          "stroke_width": 8,
+          "draw_duration": 0.7,
+          "label": "15m GAP",
+          "seed": 129,
+          "x": 590,
+          "y": 5450,
+          "width": 970,
+          "height": 869,
+          "rest_rotate": 0,
+          "z_index": 60,
+          "enter_at": 93.95,
+          "enter": {
+            "style": "pop",
+            "duration": 0.45
+          },
+          "sfx": "marker_swipe",
+          "exit_at": 98.05,
+          "exit": {
+            "style": "fade",
+            "duration": 0.35
+          }
+        },
+        {
+          "id": "s017_card",
+          "type": "stat_odometer_counter",
+          "variant": "dark",
+          "label": "SESSION INACTIVITY GAP",
+          "prefix": "",
+          "suffix": " min",
+          "decimals": 0,
+          "caption": "Expands on activity; closes after 15m idle gap",
+          "keys": [
+            {
+              "t": 93.75,
+              "value": 0
+            },
+            {
+              "t": 95.45,
+              "value": 15
+            }
+          ],
+          "x": 1535,
+          "y": 5450,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": -0.6,
+          "z_index": 28,
+          "enter_at": 93.6,
+          "enter": {
+            "style": "stamp",
+            "duration": 1.15
+          },
+          "sfx": "switch_click",
+          "exit_at": 98.05,
+          "exit": {
+            "style": "desk_sweep",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s018_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/238_grace_suppress.png",
+          "x": 2590,
+          "y": 5450,
+          "width": 940,
+          "height": 919,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 98.75,
+          "enter": {
+            "style": "slide_in",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "paper_slap",
+          "exit_at": 103.85,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s018_card",
+          "type": "venn_overlap_diagram",
+          "title": "GRACE + SUPPRESS",
+          "left_label": "GRACE PERIOD",
+          "right_label": "SUPPRESS()",
+          "center_label": "1 FINAL RESULT",
+          "accent": "#10B981",
+          "x": 3535,
+          "y": 5450,
+          "width": 810,
+          "height": 430,
+          "rest_rotate": 0.6,
+          "z_index": 26,
+          "enter_at": 99.9,
+          "enter": {
+            "style": "tear_extract",
+            "duration": 1.15
+          },
+          "sfx": "tape_rip",
+          "exit_at": 103.85,
+          "exit": {
+            "style": "redact_wipe_out",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s019_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/239_interactive_query.png",
+          "x": 4590,
+          "y": 5450,
+          "width": 940,
+          "height": 904,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 104.55,
+          "enter": {
+            "style": "unroll",
+            "duration": 1.25
+          },
+          "breeze": true,
+          "sfx": "page_flip",
+          "exit_at": 109.45,
+          "exit": {
+            "style": "stack_tuck",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s019_card",
+          "type": "org_chart_hierarchy",
+          "title": "INTERACTIVE QUERIES (IQv2)",
+          "root": "API GATEWAY",
+          "children": "POD 1 ROCKSDB,POD 2 ROCKSDB,POD 3 ROCKSDB",
+          "x": 5535,
+          "y": 5450,
+          "width": 810,
+          "height": 460,
+          "rest_rotate": -0.6,
+          "z_index": 27,
+          "enter_at": 105.7,
+          "enter": {
+            "style": "paper_riffle",
+            "duration": 1.15
+          },
+          "sfx": "mouse_click",
+          "exit_at": 109.45,
+          "exit": {
+            "style": "fold_away",
+            "duration": 0.45
+          }
+        },
+        {
+          "id": "s020_sticker",
+          "type": "die_cut_sticker_frame",
+          "src": "media/stickers_hd/240_punctuate_timer.png",
+          "x": 6590,
+          "y": 5450,
+          "width": 886,
+          "height": 922,
+          "rest_rotate": 0,
+          "z_index": 30,
+          "enter_at": 110.15,
+          "enter": {
+            "style": "tape_down",
+            "duration": 1.1
+          },
+          "breeze": true,
+          "sfx": "card_thud"
+        },
+        {
+          "id": "s020_card",
+          "type": "countdown_clock",
+          "label": "PUNCTUATE SCHEDULE",
+          "from_seconds": 300,
+          "to_seconds": 0,
+          "caption": "WALL-CLOCK / STREAM-TIME CLEANUP",
+          "x": 7535,
+          "y": 5450,
+          "width": 810,
+          "height": 380,
+          "rest_rotate": 0.6,
+          "z_index": 28,
+          "enter_at": 111.15,
+          "enter": {
+            "style": "ticker_feed",
+            "duration": 1.1
+          },
+          "sfx": "coin_clink"
+        }
+      ],
+      "camera": [
+        {
+          "t": 0.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.0,
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 11.0,
+          "x": 1050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 11.6,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 17.5,
+          "x": 3050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 18.1,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 22.4,
+          "x": 5050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 23.0,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 28.2,
+          "x": 7050,
+          "y": 650,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 28.8,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 33.5,
+          "x": 7050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 34.1,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 39.8,
+          "x": 5050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 40.4,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 44.3,
+          "x": 3050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 44.9,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 49.1,
+          "x": 1050,
+          "y": 1850,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 49.7,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 54.9,
+          "x": 1050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 55.5,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 62.0,
+          "x": 3050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 62.6,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 67.3,
+          "x": 5050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 67.9,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 71.8,
+          "x": 7050,
+          "y": 3050,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 72.4,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 77.0,
+          "x": 7050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 77.6,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 82.2,
+          "x": 5050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 82.8,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": -60
+        },
+        {
+          "t": 86.9,
+          "x": 3050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 87.5,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.0,
+          "ease": "dolly_reveal",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 91.8,
+          "x": 1050,
+          "y": 4250,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 92.4,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "tabletop_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 98.1,
+          "x": 1050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 98.7,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "curved_arc_pan",
+          "drift": 0.14,
+          "driftMode": "handheld",
+          "arcY": 60
+        },
+        {
+          "t": 103.9,
+          "x": 3050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 104.5,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "rack_focus_glide",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 109.5,
+          "x": 5050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 110.1,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.0,
+          "ease": "whip_pan",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        },
+        {
+          "t": 114.6,
+          "x": 7050,
+          "y": 5450,
+          "zoom": 1.02,
+          "ease": "slow_creep_in",
+          "drift": 0.14,
+          "driftMode": "handheld"
+        }
+      ],
+      "actions": [],
+      "cutaways": []
+    }
+  ]
+}

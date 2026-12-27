@@ -44,9 +44,9 @@
     },
     update(ctx, t, state) {
       const enterAt = U.num(ctx.item.enter_at, 0);
-      const pr = U.outCubic(U.phase(t, enterAt + 0.1, 0.45));
-      const pt = U.outCubic(U.phase(t, enterAt + 0.28, 0.65));
-      const pm = U.outCubic(U.phase(t, enterAt + 0.62, 0.4));
+      const pr = U.outCubic(U.phase(t, enterAt + 0.18, 0.95));
+      const pt = U.outCubic(U.phase(t, enterAt + 0.42, 1.25));
+      const pm = U.outCubic(U.phase(t, enterAt + 0.95, 0.85));
       state.rail.style.transform = `scaleY(${pr.toFixed(3)})`;
       state.text.style.opacity = pt.toFixed(3);
       state.text.style.transform = `translateY(${((1 - pt) * 14).toFixed(1)}px)`;

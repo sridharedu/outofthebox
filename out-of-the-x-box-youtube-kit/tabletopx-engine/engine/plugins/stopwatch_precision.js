@@ -12,6 +12,7 @@
     defaultEntry: "z_drop",
     defaultSfx: "card_thud",
     defaultSize: [300, 330],
+    hasOwnShadow: true,
     description: "Analog mechanical stopwatch with sweeping crimson wedge, ticking dial marks, and live digital seconds readout.",
     propsSchema: {
       label: { type: "string", default: "ELAPSED" },
@@ -30,6 +31,9 @@
     mount(ctx) {
       const { item } = ctx;
       const wrap = U.el("div", { className: "stopwatch-card" });
+      if (item.whiteBorder !== false) {
+        wrap.style.filter = "url(#stickerOutline)";
+      }
       const svg = U.svgEl("svg", { viewBox: "0 0 320 350", class: "stopwatch-svg", role: "img", "aria-label": item.label || "Stopwatch" });
       svg.appendChild(U.svgEl("rect", { x: 140, y: 8, width: 40, height: 28, rx: 6, fill: "#b7c4cd", stroke: "#080709", "stroke-width": 5 }));
       svg.appendChild(U.svgEl("rect", { x: 128, y: 30, width: 64, height: 18, rx: 4, fill: "#7a8994", stroke: "#080709", "stroke-width": 4 }));

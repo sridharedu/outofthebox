@@ -38,13 +38,14 @@
       return { node: win, typed, caret, hint, query: String(item.query || "search query") };
     },
     update(ctx, t, state) {
-      const start = U.num(ctx.item.enter_at, 0) + 0.3;
+      const start = U.num(ctx.item.enter_at, 0) + 0.45;
       const dur = Math.max(0.4, U.num(ctx.item.type_duration, 1.9));
       const p = U.phase(t, start, dur);
       const count = Math.round(p * state.query.length);
       state.typed.textContent = state.query.slice(0, count);
       state.caret.style.opacity = Math.floor(t * 2.5) % 2 === 0 ? "1" : "0.15";
-      state.hint.style.opacity = p >= 0.96 ? "1" : "0";
+      const hp = U.outCubic(U.phase(t, start + dur * 0.85, 0.45));
+      state.hint.style.opacity = hp.toFixed(3);
     },
   });
 })();

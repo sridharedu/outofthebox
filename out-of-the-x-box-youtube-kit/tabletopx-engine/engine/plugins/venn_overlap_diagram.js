@@ -36,10 +36,10 @@
       const svg = U.svgEl("svg", { viewBox: "0 0 600 250", class: "txe-venn-svg" });
       const leftC = U.svgEl("circle", { cx: 210, cy: 125, r: 96, fill: "rgba(255,255,255,0.08)", stroke: "#FFFFFF", "stroke-width": 2.5 });
       const rightC = U.svgEl("circle", { cx: 390, cy: 125, r: 96, fill: "rgba(225,29,46,0.12)", stroke: "var(--tx-accent, #E11D2E)", "stroke-width": 2.5 });
-      const core = U.svgEl("ellipse", { cx: 300, cy: 125, rx: 38, ry: 72, fill: "rgba(225,29,46,0.34)" });
-      const lblL = U.svgEl("text", { x: 165, y: 129, fill: "#FFFFFF", "font-size": 16, "font-weight": 700, "font-family": "Archivo, sans-serif", "text-anchor": "middle" }, item.left_label || "SYSTEM A");
-      const lblR = U.svgEl("text", { x: 435, y: 129, fill: "#FFFFFF", "font-size": 16, "font-weight": 700, "font-family": "Archivo, sans-serif", "text-anchor": "middle" }, item.right_label || "SYSTEM B");
-      const lblC = U.svgEl("text", { x: 300, y: 131, fill: "#FFFFFF", "font-size": 18, "font-weight": 900, "font-family": "JetBrains Mono, monospace", "text-anchor": "middle" }, item.center_label || "𝑥");
+      const core = U.svgEl("ellipse", { cx: 300, cy: 125, rx: 32, ry: 68, fill: "rgba(225,29,46,0.34)" });
+      const lblL = U.svgEl("text", { x: 132, y: 129, fill: "#FFFFFF", "font-size": 14, "font-weight": 700, "font-family": "Archivo, sans-serif", "text-anchor": "middle" }, item.left_label || "SYSTEM A");
+      const lblR = U.svgEl("text", { x: 468, y: 129, fill: "#FFFFFF", "font-size": 14, "font-weight": 700, "font-family": "Archivo, sans-serif", "text-anchor": "middle" }, item.right_label || "SYSTEM B");
+      const lblC = U.svgEl("text", { x: 300, y: 130, fill: "#FFFFFF", "font-size": 14, "font-weight": 900, "font-family": "JetBrains Mono, monospace", "text-anchor": "middle" }, item.center_label || "𝑥");
       svg.append(leftC, rightC, core, lblL, lblR, lblC);
       root.appendChild(svg);
       U.addGrain(root);
@@ -47,9 +47,9 @@
     },
     update(ctx, t, state) {
       const enterAt = U.num(ctx.item.enter_at, 0);
-      const p = U.inOutCubic(U.phase(t, enterAt + 0.25, 0.95));
-      const lx = U.lerp(165, 240, p);
-      const rx = U.lerp(435, 360, p);
+      const p = U.inOutCubic(U.phase(t, enterAt + 0.25, 1.15));
+      const lx = U.lerp(160, 224, p);
+      const rx = U.lerp(440, 376, p);
       state.leftC.setAttribute("cx", lx.toFixed(1));
       state.rightC.setAttribute("cx", rx.toFixed(1));
       state.lblL.setAttribute("x", (lx - 42).toFixed(1));

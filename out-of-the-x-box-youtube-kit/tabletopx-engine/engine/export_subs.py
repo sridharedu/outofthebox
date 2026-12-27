@@ -91,7 +91,7 @@ def write_exports(source_path: Path, out_prefix: Path) -> tuple[Path, Path]:
             nxt = float(anchors[idx + 1].get("at", start + 3.5)) if idx + 1 < len(anchors) else start + 3.5
             end = max(start + 1.0, min(start + 5.0, nxt))
             cues.append((start, end, text))
-        chapters = [(float(ch.get("start_at", 0.0)), str(ch.get("title") or ch.get("id") or "Chapter")) for ch in (parsed.get("chapters") or [])]
+        chapters = [(float(ch.get("start", ch.get("start_at", 0.0))), str(ch.get("title") or ch.get("id") or "Chapter")) for ch in (parsed.get("chapters") or [])]
         if not chapters:
             chapters = [(0.0, "Intro")]
         elif chapters[0][0] > 0.1:

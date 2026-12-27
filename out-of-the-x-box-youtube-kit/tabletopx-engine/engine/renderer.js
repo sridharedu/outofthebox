@@ -8,6 +8,7 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const M = window.TabletopMotion;
+  const K = window.TabletopKinetics || null;
   const C = window.TabletopComponents;
   const P = window.TabletopPlugins;
   const T = window.TabletopThemes;
@@ -20,7 +21,10 @@
     itemLayer: document.querySelector("#layer-items"),
     transferLayer: document.querySelector("#layer-transfers"),
     cutawayLayer: document.querySelector("#layer-cutaways"),
+    horizonStripe: document.querySelector(".desk-horizon-stripe"),
     watermark: document.querySelector("#watermark"),
+    brandIcon: document.querySelector("#brand-pill-icon"),
+    chapterTag: document.querySelector("#chapter-tag"),
     scrubber: document.querySelector("#time-scrubber"),
   });
 
@@ -30,8 +34,13 @@
   const storyUrl = new URL(storyParam, location.href);
   const live = !manualMode && params.get("live") === "1";
   const embedded = !manualMode && params.get("embedded") === "1";
+  const viewScale = parseFloat(params.get("scale") || "1");
   if (live) document.body.classList.add("live");
   if (embedded) document.body.classList.add("embedded");
+  if (Number.isFinite(viewScale) && viewScale > 0 && Math.abs(viewScale - 1) > 0.001) {
+    document.body.classList.add("draft-scale");
+    document.documentElement.style.setProperty("--viewport-scale", String(viewScale));
+  }
 
   const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
   const lerp = (a, b, u) => a + (b - a) * u;
@@ -77,7 +86,7 @@
       const strip = document.createElement("div");
       strip.className = "bend-strip";
       strip.style.left = `${left}px`;
-      strip.style.width = `${i === count - 1 ? width - left : stripW}px`;
+      strip.style.width = `${i === count - 1 ? width - left : stripW + 1.2}px`;
       const content = body.cloneNode(true);
       content.classList.add("bend-strip-content");
       content.style.left = `${-left}px`;
@@ -90,7 +99,32 @@
     return { layer, strips };
   }
 
-  function waitForVideoSeek(video, targetTime, timeoutMs = 4000) {
+  function waitForPaint(video) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const timer = setTimeout(done, 140);
+      if (video && typeof video.requestVideoFrameCallback === "function") {
+        try {
+          video.requestVideoFrameCallback(() => {
+            clearTimeout(timer);
+            requestAnimationFrame(done);
+          });
+          return;
+        } catch {}
+      }
+      requestAnimationFrame(() => {
+        clearTimeout(timer);
+        done();
+      });
+    });
+  }
+
+  function waitForVideoSeek(video, targetTime, timeoutMs = 4000, loop = false) {
     if (!video || video.readyState === 0) {
       return new Promise((resolve) => {
         if (!video) return resolve();
@@ -100,35 +134,38 @@
           resolve();
         };
         const onMeta = () => {
-          waitForVideoSeek(video, targetTime, timeoutMs).then(resolve);
           video.removeEventListener("loadedmetadata", onMeta);
           clearTimeout(timer);
+          waitForVideoSeek(video, targetTime, timeoutMs, loop).then(resolve);
         };
         const timer = setTimeout(done, timeoutMs);
         video.addEventListener("loadedmetadata", onMeta, { once: true });
       });
     }
-    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : targetTime;
-    const clamped = Math.max(0, Math.min(dur - 0.001, targetTime));
-    if (Math.abs(video.currentTime - clamped) <= 0.012 && video.readyState >= 2) {
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : Math.max(targetTime + 1, 1);
+    const raw = Math.max(0, targetTime);
+    const clamped = loop && dur > 0.05 ? (raw % dur) : Math.max(0, Math.min(dur - 0.001, raw));
+    if (!video.seeking && Math.abs(video.currentTime - clamped) <= 0.012 && video.readyState >= 2) {
       return Promise.resolve();
     }
     return new Promise((resolve) => {
-      const timer = setTimeout(() => {
-        video.removeEventListener("seeked", onSeeked);
-        resolve();
-      }, timeoutMs);
-      const onSeeked = () => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
         clearTimeout(timer);
-        resolve();
+        video.removeEventListener("seeked", onSeeked);
+        waitForPaint(video).then(resolve);
       };
+      const timer = setTimeout(finish, timeoutMs);
+      const onSeeked = () => finish();
       video.addEventListener("seeked", onSeeked, { once: true });
-      try {
-        video.currentTime = clamped;
-      } catch {
-        clearTimeout(timer);
-        video.removeEventListener("seeked", onSeeked);
-        resolve();
+      if (!video.seeking || Math.abs(video.currentTime - clamped) > 0.02) {
+        try {
+          video.currentTime = clamped;
+        } catch {
+          finish();
+        }
       }
     });
   }
@@ -185,15 +222,43 @@
       }
       for (const layer of [this.els.tableLayer, this.els.underlayLayer, this.els.itemLayer, this.els.transferLayer]) {
         if (!layer) continue;
-        layer.style.width = `${ww}px`;
-        layer.style.height = `${wh}px`;
+        if (layer === this.els.tableLayer) {
+          layer.style.left = "-600px";
+          layer.style.top = "-600px";
+          layer.style.width = `${ww + 1200}px`;
+          layer.style.height = `${wh + 1200}px`;
+        } else {
+          layer.style.width = `${ww}px`;
+          layer.style.height = `${wh}px`;
+        }
       }
       this.els.underlayLayer?.setAttribute("viewBox", `0 0 ${ww} ${wh}`);
       const root = manualMode ? this.els.viewport : document.documentElement;
       if (T && typeof T.applyTheme === "function") {
         this.activeTheme = T.applyTheme(root, themeOverride || this.storyboard.theme);
       }
-      if (this.els.watermark) this.els.watermark.textContent = meta.watermark || "";
+      if (this.els.watermark) {
+        const wmText = String(meta.watermark || "");
+        this.els.watermark.replaceChildren();
+        // Safely style italic curved serif x inside classic transparent watermark
+        const parts = wmText.split(/([𝑥𝑥x])/g);
+        const raw = wmText;
+        if (raw.includes("𝑥")) {
+          const chunks = raw.split("𝑥");
+          chunks.forEach((ch, idx) => {
+            if (ch) this.els.watermark.appendChild(document.createTextNode(ch));
+            if (idx < chunks.length - 1) {
+              const sp = document.createElement("span");
+              sp.className = "wm-x";
+              sp.textContent = "x";
+              this.els.watermark.appendChild(sp);
+            }
+          });
+        } else {
+          this.els.watermark.textContent = wmText;
+        }
+        void parts;
+      }
     }
 
     buildUnderlays() {
@@ -251,7 +316,13 @@
         sourceIndex,
         landAt: M.landTime(item),
       }));
-      sorted.sort((a, b) => a.landAt - b.landAt || num(a.item.z_index, 10) - num(b.item.z_index, 10) || a.sourceIndex - b.sourceIndex);
+      sorted.sort((a, b) => {
+        const ao = a.item.type === "sketch_annotation" || num(a.item.z_index, 10) >= 60 ? 1 : 0;
+        const bo = b.item.type === "sketch_annotation" || num(b.item.z_index, 10) >= 60 ? 1 : 0;
+        if (ao !== bo) return ao - bo;
+        if (ao) return num(a.item.z_index, 10) - num(b.item.z_index, 10) || a.landAt - b.landAt || a.sourceIndex - b.sourceIndex;
+        return a.landAt - b.landAt || num(a.item.z_index, 10) - num(b.item.z_index, 10) || a.sourceIndex - b.sourceIndex;
+      });
       sorted.forEach((entry, stackIndex) => {
         const pDef = P && typeof P.resolvePreset === "function" ? P.resolvePreset(entry.item.type) : null;
         const itemData = pDef
@@ -278,7 +349,11 @@
           pluginState: null,
           bendLayer: null,
           bendStrips: [],
-          bendable: Boolean(plugin ? plugin.bendable : (itemData.type === "torn_paper" || itemData.type === "clipping")),
+          bendable: itemData.bendable !== undefined
+            ? Boolean(itemData.bendable)
+            : Boolean(plugin
+              ? (plugin.bendable || (itemData.enter && (itemData.enter.style === "feather_drop" || itemData.enter.style === "feather_camera_drop")))
+              : (itemData.type === "torn_paper" || itemData.type === "clipping" || (itemData.enter && (itemData.enter.style === "feather_drop" || itemData.enter.style === "feather_camera_drop")))),
         });
       });
     }
@@ -328,16 +403,66 @@
       }
       wrapper.appendChild(body);
 
-      const noShadow = Boolean(plugin && plugin.hasOwnShadow);
+      const hlRects = Array.isArray(state.data.highlight_rects) ? state.data.highlight_rects : [];
+      const yellowSweeps = [];
+      if (hlRects.length) {
+        const yLayer = document.createElement("div");
+        yLayer.className = "tx-yellow-layer";
+        for (const hr of hlRects) {
+          const bar = document.createElement("div");
+          bar.className = "tx-yellow-sweep";
+          bar.style.left = `${num(hr.x, 0)}%`;
+          bar.style.top = `${num(hr.y, 0)}%`;
+          bar.style.width = `${num(hr.w, 20)}%`;
+          bar.style.height = `${num(hr.h, 5)}%`;
+          bar.style.background = hr.color || "rgba(250, 204, 21, 0.52)";
+          bar.style.clipPath = "inset(0 100% 0 0)";
+          yLayer.appendChild(bar);
+          yellowSweeps.push({
+            el: bar,
+            start: num(hr.start, num(state.data.enter_at, 0) + 0.8),
+            duration: Math.max(0.1, num(hr.duration, 0.9)),
+          });
+        }
+        const yHost = (pluginState && pluginState.highlightHost) || wrapper;
+        yHost.appendChild(yLayer);
+      }
+
+      const enterStyle = item.enter && item.enter.style;
+      const isFeatherDrop = enterStyle === "feather_camera_drop" || enterStyle === "feather_drop";
+      const forceDynShadow = Boolean(item.dynamicShadow || isFeatherDrop);
+      const noShadow = !forceDynShadow && Boolean((plugin && plugin.hasOwnShadow) || item.noShadow);
       const shadow = document.createElement("div");
       shadow.className = "item-shadow";
       shadow.setAttribute("aria-hidden", "true");
       if (!noShadow && body) {
-        const clone = body.cloneNode(true);
-        clone.classList.add("shadow-shape");
-        clone.querySelectorAll(".terminal-cursor, .tag-twine, .chart-badge, .tape-strip, .sticky-pin").forEach((n) => n.remove());
-        clone.querySelectorAll("[data-hl]").forEach((n) => n.removeAttribute("data-hl"));
-        shadow.appendChild(clone);
+        const pluginId = plugin ? plugin.id : "";
+        const needsDomClone = pluginId === "die_cut_sticker_frame" || pluginId === "sticker" || pluginId === "wallet_slot" || pluginId === "conveyor_loop" || pluginId === "stopwatch_precision" || pluginId === "price_tag_drop" || (forceDynShadow && plugin && plugin.hasOwnShadow);
+        const itemShadowColor = typeof item.shadowColor === "string" && item.shadowColor.trim() ? item.shadowColor.trim() : "";
+        if (needsDomClone) {
+          const clone = body.cloneNode(true);
+          clone.classList.add("shadow-shape");
+          if (itemShadowColor) {
+            clone.style.filter = `url(#${this.ensureShadowFilter(itemShadowColor)})`;
+          }
+          clone.querySelectorAll(".terminal-cursor, .tag-twine, .chart-badge, .tape-strip, .sticky-pin, .tx-yellow-layer").forEach((n) => n.remove());
+          clone.querySelectorAll("[data-hl]").forEach((n) => n.removeAttribute("data-hl"));
+          shadow.appendChild(clone);
+        } else {
+          // Fast solid silhouette matching torn clip-path / border-radius without cloning 1080p images.
+          const box = document.createElement("div");
+          box.className = "shadow-box";
+          if (itemShadowColor) {
+            box.style.setProperty("--item-shadow-color", itemShadowColor);
+          }
+          if (body.classList.contains("torn-paper")) {
+            box.classList.add("torn-paper");
+            const tp = body.style.getPropertyValue("--torn-points");
+            if (tp) box.style.setProperty("--torn-points", tp);
+          }
+          if (body.style.borderRadius) box.style.borderRadius = body.style.borderRadius;
+          shadow.appendChild(box);
+        }
       }
       pair.append(shadow, wrapper);
       this.els.itemLayer.appendChild(pair);
@@ -347,7 +472,21 @@
       state.body = body;
       state.shadow = shadow;
       state.pluginState = pluginState;
+      state.yellowSweeps = yellowSweeps;
       state.mounted = true;
+    }
+
+    ensureShadowFilter(color) {
+      const safe = color.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const id = `shadowTint_${safe}`;
+      if (document.getElementById(id)) return id;
+      const defs = document.querySelector("svg.filter-defs");
+      if (!defs) return "shadowTint";
+      const f = svgEl("filter", { id, x: "-30%", y: "-30%", width: "160%", height: "160%", "color-interpolation-filters": "sRGB" });
+      f.appendChild(svgEl("feFlood", { "flood-color": color, result: "tint" }));
+      f.appendChild(svgEl("feComposite", { in: "tint", in2: "SourceAlpha", operator: "in" }));
+      defs.appendChild(f);
+      return id;
     }
 
     unmountItem(state) {
@@ -358,6 +497,7 @@
       state.body = null;
       state.shadow = null;
       state.pluginState = null;
+      state.yellowSweeps = [];
       state.bendLayer = null;
       state.bendStrips = [];
       state.mounted = false;
@@ -365,7 +505,7 @@
 
     ensureBendPool(state) {
       if (state.bendLayer) return;
-      const built = createBendStrips(state.body, state.width, state.height, 10);
+      const built = createBendStrips(state.body, state.width, state.height, 24);
       state.bendLayer = built.layer;
       state.bendStrips = built.strips;
       state.node.appendChild(state.bendLayer);
@@ -442,9 +582,35 @@
       if (!manualMode) document.title = this.storyboard.meta?.title || "TabletopX";
       const dur = num(this.storyboard.meta?.duration, 10);
       if (this.els.scrubber) this.els.scrubber.max = String(dur);
+      const brandIconSrc = this.storyboard.meta?.brandIcon;
+      if (this.els.brandIcon && brandIconSrc) {
+        this.els.brandIcon.src = new URL(brandIconSrc, this.baseUrl).href;
+        this.els.brandIcon.classList.add("is-loaded");
+      }
+      this._beatTags = Array.isArray(this.storyboard.meta?.beatTags) ? this.storyboard.meta.beatTags : [];
+    }
+
+    updateHud(t) {
+      if (!this.els.chapterTag) return;
+      if (!this._beatTags || !this._beatTags.length) {
+        this.els.chapterTag.classList.remove("is-visible");
+        return;
+      }
+      let active = "";
+      for (const bt of this._beatTags) {
+        if (t >= num(bt.t, 0)) active = String(bt.label || "");
+      }
+      if (active) {
+        if (this.els.chapterTag.textContent !== active) this.els.chapterTag.textContent = active;
+        this.els.chapterTag.classList.add("is-visible");
+      } else {
+        this.els.chapterTag.classList.remove("is-visible");
+      }
     }
 
     isInCameraFrustum(state, cam, vw, vh) {
+      const st = state.data && state.data.enter && state.data.enter.style;
+      if (st === "feather_camera_drop" || st === "feather_drop") return true;
       const margin = 520;
       const halfW = (vw / Math.max(0.2, cam.zoom)) * 0.5 + margin + state.width * 0.65;
       const halfH = (vh / Math.max(0.2, cam.zoom)) * 0.5 + margin + state.height * 0.65;
@@ -453,17 +619,41 @@
       return dx <= halfW && dy <= halfH;
     }
 
-    updateItemMotion(state, t) {
+    updateItemMotion(state, t, cam) {
       const data = state.data;
-      const p = M.pose(data, t);
+      const st = data.enter && data.enter.style;
+      const isFd = st === "feather_drop" || st === "feather_camera_drop";
+      const entryCam = isFd ? M.cameraAt(this.storyboard.camera, num(data.enter_at, 0), false) : cam;
+      const p = M.pose(data, t, entryCam);
       const ex = M.exitState(data, t);
       let ip = { ...p.item };
       let sp = { ...p.shadow };
 
       if (p.landed) {
         const moved = M.applyMoves(data, t);
-        ip = { ...ip, x: moved.x, y: moved.y, rz: moved.rz };
-        sp = { ...sp, x: moved.x + 4, y: moved.y + 8, rz: moved.rz };
+        ip = { ...ip, x: moved.x, y: moved.y, rx: 0, ry: 0, rz: moved.rz };
+        sp = { ...sp, x: moved.x + 4, y: moved.y + 6, rx: 0, ry: 0, rz: moved.rz, blur: 4.2 };
+      }
+      const cl = p.cornerLift || (p.landed && typeof M.breezeState === "function" ? M.breezeState(data, t, M.landTime(data)) : null);
+      if (cl) {
+        sp = { ...sp, blur: cl.shBlur, opacity: p.visible ? cl.shOp : 0 };
+      }
+      if (state.body) {
+        if (cl) {
+          state.body.style.transformOrigin = cl.origin;
+          state.body.style.transform = `perspective(1200px) rotateX(${cl.rx.toFixed(2)}deg) rotateY(${cl.ry.toFixed(2)}deg)`;
+        } else {
+          state.body.style.transform = "";
+        }
+      }
+      const shadowChild = state.shadow && state.shadow.firstElementChild;
+      if (shadowChild) {
+        if (cl) {
+          shadowChild.style.transformOrigin = cl.origin;
+          shadowChild.style.transform = `scale(${cl.shScale.toFixed(4)})`;
+        } else {
+          shadowChild.style.transform = "";
+        }
       }
       if (data.ride) {
         const rp = M.ride(data.ride, t, num(data.ride.offset));
@@ -473,17 +663,59 @@
 
       const baseX = num(data.x);
       const baseY = num(data.y);
-      const alpha = p.visible ? ex.alpha : 0;
-      const sc = num(ip.scale, 1) * ex.scale;
+      // Optional composable kinetics delta (parallax, orbit, reveal, impact, bounce, pulse, rotate, magnet, counter)
+      const kd = K && Array.isArray(data.kinetics) && data.kinetics.length
+        ? K.evaluateItemKinetics(data, t, cam, { x: baseX, y: baseY })
+        : null;
+      const kdx = kd ? num(kd.dx) : 0;
+      const kdy = kd ? num(kd.dy) : 0;
+      const krx = kd ? num(kd.rx) : 0;
+      const kry = kd ? num(kd.ry) : 0;
+      const krz = kd ? num(kd.rz) : 0;
+      const ksx = kd ? num(kd.scaleX, 1) : 1;
+      const ksy = kd ? num(kd.scaleY, 1) : 1;
+      const kop = kd ? num(kd.opacityMul, 1) : 1;
+
+      const alpha = p.visible ? ex.alpha * num(p.itemAlpha, 1) * kop : 0;
+      let hlZoom = 1.0;
+      if (data.highlight_at !== undefined && data.highlight_zoom !== false) {
+        const hlStart = num(data.enter_at, 0) + num(data.highlight_at, 0.65);
+        const hlDur = Math.max(0.2, num(data.highlight_duration, 1.05));
+        const winStart = hlStart - 0.30;
+        const winEnd = hlStart + hlDur + 0.60;
+        // Guard: suppress item-level focus zoom if the camera is already panning/zooming on this beat.
+        const camA = M.cameraAt(this.storyboard.camera, winStart, false);
+        const camB = M.cameraAt(this.storyboard.camera, winEnd, false);
+        const camBusy = Math.hypot(num(camB.baseX, camB.x) - num(camA.baseX, camA.x), num(camB.baseY, camB.y) - num(camA.baseY, camA.y)) > 25
+          || Math.abs(num(camB.zoom, 1) - num(camA.zoom, 1)) > 0.015;
+        if (!camBusy) {
+          const rampIn = M.inOutSine(clamp((t - winStart) / 0.35));
+          const rampOut = 1 - M.inOutSine(clamp((t - (hlStart + hlDur + 0.15)) / 0.45));
+          hlZoom = 1 + num(data.highlight_zoom_amt, 0.045) * (rampIn * rampOut);
+        }
+      }
+      const scX = num(ip.scale, 1) * ex.scale * hlZoom * ksx;
+      const scY = num(ip.scale, 1) * ex.scale * hlZoom * ksy;
 
       state.node.style.opacity = alpha.toFixed(3);
-      state.node.style.transform = `translate3d(${(ip.x - baseX + ex.dx).toFixed(2)}px,${(ip.y - baseY + ex.dy).toFixed(2)}px,0) perspective(1400px) rotateX(${num(ip.rx).toFixed(2)}deg) rotateY(${num(ip.ry).toFixed(2)}deg) rotateZ(${num(ip.rz).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      state.node.style.filter = num(p.itemBlur) > 0.05 ? `blur(${num(p.itemBlur).toFixed(2)}px)` : "";
+      state.node.style.clipPath = ex.clipPath ? ex.clipPath : (kd && kd.clipPath ? kd.clipPath : "");
+      state.node.style.transformOrigin = ex.origin ? ex.origin : (kd && kd.origin ? kd.origin : "");
+      state.node.style.transform = `translate3d(${(ip.x - baseX + ex.dx + kdx).toFixed(2)}px,${(ip.y - baseY + ex.dy + kdy).toFixed(2)}px,0) perspective(1400px) rotateX(${(num(ip.rx) + krx + num(ex.rx)).toFixed(2)}deg) rotateY(${(num(ip.ry) + kry + num(ex.ry)).toFixed(2)}deg) rotateZ(${(num(ip.rz) + krz + num(ex.rz)).toFixed(2)}deg) scale(${scX.toFixed(4)},${scY.toFixed(4)})`;
 
-      state.shadow.style.opacity = (sp.opacity * ex.alpha).toFixed(3);
-      state.shadow.style.filter = p.landed ? "blur(5px)" : `blur(${num(sp.blur, 6).toFixed(1)}px)`;
-      state.shadow.style.transform = `translate3d(${(sp.x - baseX + ex.dx).toFixed(2)}px,${(sp.y - baseY + ex.dy).toFixed(2)}px,0) rotateZ(${num(sp.rz).toFixed(2)}deg) scale(${(num(sp.scale, 1) * ex.scale).toFixed(4)})`;
+      const shRx = num(sp.rx, num(ip.rx)) + krx + num(ex.rx);
+      const shRy = num(sp.ry, num(ip.ry)) + kry + num(ex.ry);
+      state.shadow.style.opacity = (sp.opacity * ex.alpha * kop).toFixed(3);
+      state.shadow.style.filter = `blur(${Math.max(4.0, num(sp.blur, 7)).toFixed(1)}px)`;
+      state.shadow.style.transform = `translate3d(${(sp.x - baseX + ex.dx + kdx).toFixed(2)}px,${(sp.y - baseY + ex.dy + kdy).toFixed(2)}px,0) perspective(1400px) rotateX(${shRx.toFixed(2)}deg) rotateY(${shRy.toFixed(2)}deg) rotateZ(${(num(sp.rz) + krz + num(ex.rz)).toFixed(2)}deg) scale(${(num(sp.scale, 1) * ex.scale * hlZoom * ksx).toFixed(4)},${(num(sp.scale, 1) * ex.scale * hlZoom * ksy).toFixed(4)})`;
 
-      state.pair.style.zIndex = String(p.landed ? state.stackIndex + 10 : 100000 + state.stackIndex + 1);
+      if (kd && kd.textOverride !== undefined && kd.textOverride !== null) {
+        const counterTarget = state.node.querySelector("[data-counter]");
+        if (counterTarget) counterTarget.textContent = kd.textOverride;
+      }
+
+      const isOverlay = data.type === "sketch_annotation" || num(data.z_index, 10) >= 60;
+      state.pair.style.zIndex = String(isOverlay ? 200000 + state.stackIndex : (p.landed ? state.stackIndex + 10 : 100000 + state.stackIndex + 1));
 
       if (state.bendable) {
         const bending = p.visible && !p.landed && Math.abs(num(ip.bend)) > 0.25;
@@ -491,8 +723,14 @@
           this.ensureBendPool(state);
           state.body.style.visibility = "hidden";
           state.bendLayer.style.opacity = "1";
-          M.strips(ip.bend, state.width, state.bendStrips.length).forEach((s, idx) => {
-            state.bendStrips[idx].style.transform = `perspective(1400px) translateZ(${s.z.toFixed(2)}px) rotateY(${s.rotateY.toFixed(2)}deg)`;
+          const nStrips = state.bendStrips.length;
+          const bowAmp = num(ip.bend) * 0.58;
+          M.strips(ip.bend, state.width, nStrips).forEach((s, idx) => {
+            const u = (2 * (idx + 0.5)) / nStrips - 1;
+            const yBow = bowAmp * (1 - u * u);
+            // Exact derivative of parabola yBow(x) = bowAmp*(1 - u^2) where u = 2x/w -> dy/dx = -4*bowAmp*u/w
+            const skewDeg = (Math.atan((-4 * bowAmp * u) / Math.max(1, state.width)) * 180) / Math.PI;
+            state.bendStrips[idx].style.transform = `perspective(1400px) translateY(${yBow.toFixed(2)}px) skewY(${skewDeg.toFixed(2)}deg) translateZ(${s.z.toFixed(2)}px) rotateY(${s.rotateY.toFixed(2)}deg)`;
           });
         } else {
           state.body.style.visibility = "visible";
@@ -502,7 +740,7 @@
 
       if (state.plugin && typeof state.plugin.update === "function" && state.pluginState) {
         state.plugin.update(
-          { item: data, width: state.width, height: state.height, baseUrl: this.baseUrl, theme: this.activeTheme },
+          { item: data, width: state.width, height: state.height, baseUrl: this.baseUrl, theme: this.activeTheme, asyncRender: Boolean(this._asyncRender) },
           t,
           state.pluginState
         );
@@ -522,7 +760,7 @@
           entry.nodes.forEach((node, idx) => {
             const ph = clamp(p * 1.35 - idx * 0.18);
             node.setAttribute("r", String(maxR * ph));
-            node.style.opacity = String((1 - ph) * 0.72 * ex);
+            node.style.opacity = String(Math.pow(1 - ph, 1.4) * 0.52 * ex);
           });
         }
       }
@@ -536,6 +774,17 @@
           el.style.setProperty("--highlight-progress", String(prog));
           el.style.setProperty("--highlight-color", act.color || "rgba(225,29,46,0.34)");
         });
+      }
+    }
+
+    updateYellowSweeps(t) {
+      for (const state of this.itemStates.values()) {
+        if (!state.mounted || !state.yellowSweeps || !state.yellowSweeps.length) continue;
+        for (const sw of state.yellowSweeps) {
+          const p = M.outCubic(clamp((t - sw.start) / sw.duration));
+          sw.el.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
+          sw.el.style.opacity = p > 0.001 ? "1" : "0";
+        }
       }
     }
 
@@ -589,7 +838,15 @@
       const cam = M.cameraAt(this.storyboard.camera, t, this.enableDrift);
 
       if (this.els.world) {
-        this.els.world.style.transform = `translate3d(${vw / 2}px,${vh / 2}px,0) scale(${cam.zoom.toFixed(4)}) rotateZ(${cam.rotateZ.toFixed(3)}deg) translate3d(${(-cam.x).toFixed(2)}px,${(-cam.y).toFixed(2)}px,0)`;
+        const tableTilt = cam.tiltX !== undefined ? num(cam.tiltX) : num(this.storyboard.meta?.tableTilt, 10);
+        const tiltBoost = tableTilt !== 0 ? 1 + Math.abs(tableTilt) * 0.004 : 1;
+        const zScale = cam.zoom * tiltBoost;
+        this.els.world.style.transform = `translate3d(${vw / 2}px,${vh / 2}px,0) rotateX(${tableTilt.toFixed(2)}deg) scale(${zScale.toFixed(4)}) rotateZ(${cam.rotateZ.toFixed(3)}deg) translate3d(${(-cam.x).toFixed(2)}px,${(-cam.y).toFixed(2)}px,0)`;
+      }
+      if (this.els.horizonStripe) {
+        // Move ribbon strictly on genuine camera pans (baseX), never on idle breathing drift.
+        const bx = Number.isFinite(cam.baseX) ? cam.baseX : cam.x;
+        this.els.horizonStripe.style.backgroundPositionX = `${(-bx).toFixed(1)}px`;
       }
 
       let mounted = 0;
@@ -601,7 +858,7 @@
         if (inView) {
           try {
             if (!state.mounted) this.mountItem(state);
-            this.updateItemMotion(state, t);
+            this.updateItemMotion(state, t, cam);
             mounted++;
             if (state.bendLayer) bends++;
           } catch (itemErr) {
@@ -618,34 +875,45 @@
 
       this.updateUnderlays(t);
       this.updateHighlights(t);
+      this.updateYellowSweeps(t);
       this.updateTransfers(t);
       this.updateCutaways(t);
+      this.updateHud(t);
     }
 
-    // Async frame barrier for Playwright deterministic capture
-    async renderAtAsync(t) {
-      this.renderAt(t);
+    // Async frame barrier for Playwright deterministic capture (fast path when no media pending)
+    renderAtAsync(t) {
+      this._asyncRender = true;
+      try {
+        this.renderAt(t);
+      } finally {
+        this._asyncRender = false;
+      }
       const waits = [];
-      if (document.fonts && document.fonts.ready) waits.push(document.fonts.ready);
       for (const state of this.itemStates.values()) {
         if (!state.mounted || !state.node) continue;
-        state.node.querySelectorAll("img").forEach((img) => {
-          if (!img.complete) waits.push(img.decode().catch(() => undefined));
-        });
-        state.node.querySelectorAll("video").forEach((vid) => {
-          const offset = Math.max(0, t - num(state.data.enter_at, 0));
-          waits.push(waitForVideoSeek(vid, offset));
-        });
+        const imgs = state.node.getElementsByTagName("img");
+        for (let i = 0; i < imgs.length; i++) {
+          if (!imgs[i].complete) waits.push(imgs[i].decode().catch(() => undefined));
+        }
+        const vids = state.node.getElementsByTagName("video");
+        for (let i = 0; i < vids.length; i++) {
+          const mediaStart = num(state.data.media_start, 0);
+          const offset = mediaStart + Math.max(0, t - num(state.data.enter_at, 0));
+          const isLoop = Boolean(state.data.loop);
+          waits.push(waitForVideoSeek(vids[i], offset, 4000, isLoop));
+        }
       }
       for (const cw of this.cutawayNodes) {
         const s = num(cw.data.start_at);
         const e = num(cw.data.end_at, s + 3);
         const fade = Math.max(0.15, num(cw.data.transition, 0.35));
         if (t >= s - fade && t <= e + fade && cw.media && cw.media.tagName === "VIDEO") {
-          waits.push(waitForVideoSeek(cw.media, Math.max(0, t - s)));
+          const mediaStart = num(cw.data.media_start, 0);
+          waits.push(waitForVideoSeek(cw.media, mediaStart + Math.max(0, t - s), 4000, Boolean(cw.data.loop)));
         }
       }
-      if (waits.length) await Promise.all(waits);
+      return waits.length ? Promise.all(waits) : undefined;
     }
   }
 
@@ -780,6 +1048,28 @@
     }
     start.then(fitLiveStage).catch(() => {});
     window.addEventListener("resize", fitLiveStage);
+  }
+
+  if (embedded) {
+    function fitEmbeddedStage() {
+      const vp = document.querySelector("#viewport");
+      if (!vp) return;
+      const sw = num(currentRenderer?.storyboard?.meta?.width, 1920);
+      const sh = num(currentRenderer?.storyboard?.meta?.height, 1080);
+      const scale = Math.min(window.innerWidth / sw, window.innerHeight / sh);
+      document.documentElement.style.cssText = "width:100%;height:100%;overflow:hidden;background:#050507;";
+      document.body.style.cssText = "margin:0;width:100%;height:100%;overflow:hidden;background:#050507;position:relative;";
+      vp.style.position = "absolute";
+      vp.style.left = "50%";
+      vp.style.top = "50%";
+      vp.style.width = `${sw}px`;
+      vp.style.height = `${sh}px`;
+      vp.style.transformOrigin = "center center";
+      vp.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(5)})`;
+    }
+    fitEmbeddedStage();
+    start.then(fitEmbeddedStage).catch(() => {});
+    window.addEventListener("resize", fitEmbeddedStage);
   }
 
   window.__tabletopxLoadPromise = start;

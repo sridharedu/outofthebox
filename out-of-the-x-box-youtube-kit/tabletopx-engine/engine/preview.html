@@ -20,6 +20,10 @@
       <feComposite in="matte" in2="expanded" operator="in" result="outline"></feComposite>
       <feMerge><feMergeNode in="outline"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
     </filter>
+    <filter id="shadowTint" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feFlood id="shadowTintFlood" flood-color="#7A879E" result="tint"></feFlood>
+      <feComposite in="tint" in2="SourceAlpha" operator="in"></feComposite>
+    </filter>
   </svg>
 
   <header class="tx-topbar">
@@ -31,9 +35,11 @@
       </div>
     </div>
 
-    <nav class="tx-mode-tabs" role="tablist" aria-label="Previewer modes">
+    <nav class="tx-mode-tabs" role="tablist" aria-label="Studio modes">
       <button type="button" class="tx-tab active" data-mode="lab" role="tab" aria-selected="true">Animation Library</button>
       <button type="button" class="tx-tab" data-mode="stage" role="tab" aria-selected="false">Episode Stage</button>
+      <button type="button" class="tx-tab" data-mode="inventory" role="tab" aria-selected="false">Libraries &amp; Assets</button>
+      <button type="button" class="tx-tab" data-mode="create" role="tab" aria-selected="false">Create Animation</button>
     </nav>
 
     <div class="tx-topbar-right">
@@ -45,7 +51,7 @@
           <option value="warm_archive">Warm Archive</option>
         </select>
       </label>
-      <span id="catalog-count" class="tx-mono tx-muted">50 engines · 500 animations</span>
+      <span id="catalog-count" class="tx-mono tx-muted">56 engines · 500 presets</span>
     </div>
   </header>
 
@@ -75,12 +81,35 @@
               <option value="transition">Transition</option>
             </select>
           </div>
+          <div class="tx-filter-row">
+            <select id="filter-status" class="tx-select tx-select-sm" aria-label="Filter by approval status">
+              <option value="all">Status: All</option>
+              <option value="APPROVED">Approved</option>
+              <option value="TESTED_EP01">Tested EP01</option>
+              <option value="NEEDS_POLISH">Needs Polish</option>
+              <option value="UNTESTED">Untested</option>
+            </select>
+            <div class="tx-view-toggle" role="group" aria-label="View mode">
+              <button id="view-stage-btn" type="button" class="tx-mini-btn active">Stage</button>
+              <button id="view-grid-btn" type="button" class="tx-mini-btn">Grid</button>
+            </div>
+          </div>
         </div>
         <div id="category-list" class="tx-categories" role="tablist" aria-label="Animation categories"></div>
         <div id="plugin-list" class="tx-plugin-list" role="listbox" aria-label="Engines"></div>
       </aside>
 
       <div class="tx-center">
+        <div id="lab-grid-panel" class="tx-grid-panel" hidden>
+          <div class="tx-grid-head">
+            <div>
+              <h2>All Engines Overview (Low-RAM Static Grid)</h2>
+              <p id="grid-meta" class="tx-muted">Static lazy cards — click any engine to mount ONLY that one on the live 1080p stage.</p>
+            </div>
+            <button id="grid-refresh-btn" type="button" class="tx-btn tx-btn-sm">Refresh Inventory</button>
+          </div>
+          <div id="engine-grid" class="tx-engine-grid"></div>
+        </div>
         <div id="lab-stage-panel" class="tx-stage-panel">
           <div class="tx-stage-frame" id="lab-stage-frame">
             <div class="tx-stage-scaler" id="lab-stage-scaler">
@@ -164,17 +193,19 @@
           <label class="tx-field">
             <span>Entry Style</span>
             <select id="insp-entry" class="tx-select">
-              <option value="z_drop">z_drop</option>
-              <option value="slide_in">slide_in</option>
-              <option value="tape_down">tape_down</option>
-              <option value="stamp">stamp</option>
-              <option value="unroll">unroll</option>
-              <option value="throw">throw</option>
-              <option value="slam">slam</option>
-              <option value="place">place</option>
-              <option value="slide">slide</option>
-              <option value="coin">coin</option>
-              <option value="pop">pop</option>
+              <option value="air_glide">air_glide (5.10s · ex2 drop)</option>
+              <option value="z_drop">z_drop (5.30s · ex2 drop)</option>
+              <option value="slow_drop">slow_drop (5.80s · ex2 drop)</option>
+              <option value="slide_in">slide_in (1.95s)</option>
+              <option value="tape_down">tape_down (1.80s)</option>
+              <option value="stamp">stamp (1.10s)</option>
+              <option value="unroll">unroll (1.75s)</option>
+              <option value="throw">throw (1.55s)</option>
+              <option value="slam">slam (1.05s)</option>
+              <option value="place">place (2.00s)</option>
+              <option value="slide">slide (1.85s)</option>
+              <option value="coin">coin (1.35s)</option>
+              <option value="pop">pop (1.20s)</option>
             </select>
           </label>
           <div class="tx-field-row">
@@ -184,13 +215,20 @@
             </label>
             <label class="tx-field">
               <span>Duration (s)</span>
-              <input id="insp-duration" type="number" class="tx-input" min="1.5" max="15" step="0.5" value="5.0">
+              <input id="insp-duration" type="number" class="tx-input" min="1.5" max="15" step="0.5" value="6.5">
             </label>
           </div>
-          <label class="tx-field">
-            <span>Tilt (deg)</span>
-            <input id="insp-rotate" type="number" class="tx-input" min="-20" max="20" step="0.5" value="0">
-          </label>
+          <div class="tx-field-row">
+            <label class="tx-field">
+              <span>Item Tilt (deg)</span>
+              <input id="insp-rotate" type="number" class="tx-input" min="-20" max="20" step="0.5" value="0">
+            </label>
+            <label class="tx-field">
+              <span>Table Tilt (deg)</span>
+              <input id="insp-table-tilt" type="number" class="tx-input" min="0" max="16" step="1" value="10">
+            </label>
+          </div>
+          <label class="tx-check"><input id="insp-breeze" type="checkbox"> Subtle corner breeze settle</label>
         </div>
 
         <div class="tx-json-block">
@@ -251,6 +289,183 @@
           </select>
           <input id="ep-scrub" type="range" class="tx-range" min="0" max="30" step="0.016667" value="0" aria-label="Episode timeline scrubber">
           <output id="ep-time" class="tx-mono">0.00 / 0.00 s</output>
+          <button id="ep-fullscreen" type="button" class="tx-btn" title="Toggle Fullscreen (F)">Fullscreen</button>
+        </div>
+
+        <div class="tx-preflight-bar">
+          <button id="ep-preflight-btn" type="button" class="tx-btn">Run Final Checks</button>
+          <select id="ep-render-mode" class="tx-select tx-select-sm" aria-label="Render mode">
+            <option value="draft_720p30">Draft 720p30</option>
+            <option value="proof_1080p30">Proof 1080p30</option>
+            <option value="final_1080p60">Final 1080p60</option>
+          </select>
+          <button id="ep-render-btn" type="button" class="tx-btn tx-btn-primary">Render MP4</button>
+          <button id="ep-cancel-btn" type="button" class="tx-btn" hidden>Cancel</button>
+          <span id="ep-job-badge" class="tx-mono tx-muted">Idle</span>
+        </div>
+
+        <div id="ep-qa-drawer" class="tx-qa-drawer" hidden>
+          <div id="ep-preflight-results" class="tx-preflight-results"></div>
+          <pre id="ep-render-log" class="tx-code-preview tx-mono" hidden></pre>
+          <div id="ep-qa-preview" class="tx-qa-preview" hidden>
+            <div id="ep-qa-meta" class="tx-mono tx-muted"></div>
+            <img id="ep-qa-img" alt="4x4 contact sheet QA" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: Libraries & Assets Inventory -->
+    <section id="mode-inventory" class="tx-mode tx-scroll-mode" aria-label="Libraries and Assets Inventory">
+      <div class="tx-inv-wrap">
+        <div class="tx-inv-head">
+          <div>
+            <div class="tx-kicker">Engine Diagnostics · Offline Only</div>
+            <h1>Libraries, Motion Grammar &amp; Assets</h1>
+            <p id="inv-subtitle" class="tx-muted">Loading live inventory from TabletopX Studio server...</p>
+          </div>
+          <div class="tx-inv-actions">
+            <button id="inv-rebuild-btn" type="button" class="tx-btn">Rebuild Catalog</button>
+            <button id="inv-refresh-btn" type="button" class="tx-btn tx-btn-primary">Refresh</button>
+          </div>
+        </div>
+        <div id="inv-status-banner" class="tx-status-banner" hidden></div>
+        <div id="inv-stats-row" class="tx-stats-row"></div>
+        <div class="tx-inv-grid">
+          <div class="tx-inv-card">
+            <div class="tx-inv-card-head">
+              <h3>Offline Vendor Libraries</h3>
+              <button id="copy-fetch-vendors" type="button" class="tx-mini-btn">Copy fetch-vendors</button>
+            </div>
+            <div id="inv-vendors" class="tx-inv-list"></div>
+          </div>
+          <div class="tx-inv-card">
+            <div class="tx-inv-card-head"><h3>Sound Effects (1-Click Audition)</h3></div>
+            <div id="inv-sfx" class="tx-inv-list"></div>
+          </div>
+          <div class="tx-inv-card">
+            <div class="tx-inv-card-head"><h3>Themes &amp; Color Tokens</h3></div>
+            <div id="inv-themes" class="tx-inv-list"></div>
+          </div>
+          <div class="tx-inv-card">
+            <div class="tx-inv-card-head"><h3>Fonts &amp; Surface Textures</h3></div>
+            <div id="inv-fonts" class="tx-inv-list"></div>
+          </div>
+          <div class="tx-inv-card tx-inv-wide">
+            <div class="tx-inv-card-head"><h3>Motion Grammar &amp; Approval Matrix</h3></div>
+            <div id="inv-matrix" class="tx-matrix-groups"></div>
+          </div>
+          <div class="tx-inv-card tx-inv-wide">
+            <div class="tx-inv-card-head"><h3>Episode Workspaces</h3></div>
+            <div id="inv-episodes" class="tx-inv-ep-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 4: Create Animation Plugin Scaffolder -->
+    <section id="mode-create" class="tx-mode tx-scroll-mode" aria-label="Create New Animation Plugin">
+      <div class="tx-create-layout">
+        <div class="tx-create-form-card">
+          <div class="tx-kicker">Zero-Build Plugin Scaffolder</div>
+          <h2>Create a New Animation Engine</h2>
+          <p class="tx-muted">Generates a deterministic <code>engine/plugins/&lt;id&gt;.js</code> obeying the strict <code>mount() → { node }</code> contract and registers it automatically via <code>build-catalog</code>.</p>
+
+          <div class="tx-form-grid">
+            <label class="tx-field">
+              <span>Plugin ID (snake_case)</span>
+              <input id="new-id" type="text" class="tx-input tx-mono" placeholder="e.g. bank_alert_pulse" value="my_custom_card">
+            </label>
+            <label class="tx-field">
+              <span>Display Name</span>
+              <input id="new-name" type="text" class="tx-input" placeholder="e.g. Bank Alert Pulse" value="My Custom Card">
+            </label>
+            <label class="tx-field">
+              <span>Category</span>
+              <select id="new-category" class="tx-select">
+                <option value="editorial_paper">News, Legal, Quotes &amp; Evidence</option>
+                <option value="data_finance">Finance, Money &amp; Economics</option>
+                <option value="digital_social">Tech, AI, Browser &amp; Social UI</option>
+                <option value="time_spatial">Maps, Timelines, Clocks &amp; Geography</option>
+                <option value="systems_metaphors">Systems, Comparisons &amp; Mental Models</option>
+                <option value="hooks_callouts">Creator Hooks, Callouts &amp; Transitions</option>
+                <option value="user_media">User Media &amp; Physical Props</option>
+                <option value="science_history_objects">Science, History &amp; Objects</option>
+                <option value="narrative_psychology">Narrative &amp; Psychology</option>
+              </select>
+            </label>
+            <label class="tx-field">
+              <span>Starter Template</span>
+              <select id="new-template" class="tx-select">
+                <option value="paper_card">Editorial Paper Card</option>
+                <option value="svg_stroke">SVG Stroke Draw (sketch-style)</option>
+                <option value="data_metric">Data Metric &amp; Bar</option>
+                <option value="blank">Blank Deterministic Plugin</option>
+              </select>
+            </label>
+            <label class="tx-field">
+              <span>Default Entry</span>
+              <select id="new-entry" class="tx-select">
+                <option value="air_glide">air_glide (5.10s)</option>
+                <option value="z_drop" selected>z_drop (5.30s)</option>
+                <option value="slow_drop">slow_drop (5.80s)</option>
+                <option value="slide_in">slide_in</option>
+                <option value="tape_down">tape_down</option>
+                <option value="stamp">stamp</option>
+                <option value="unroll">unroll</option>
+                <option value="throw">throw</option>
+                <option value="slam">slam</option>
+                <option value="place">place</option>
+                <option value="slide">slide</option>
+                <option value="coin">coin</option>
+                <option value="pop">pop</option>
+              </select>
+            </label>
+            <label class="tx-field">
+              <span>Default SFX</span>
+              <input id="new-sfx" type="text" class="tx-input tx-mono" value="paper_slap" list="sfx-datalist">
+              <datalist id="sfx-datalist"></datalist>
+            </label>
+            <label class="tx-field">
+              <span>Width (px)</span>
+              <input id="new-width" type="number" class="tx-input" min="160" max="1600" value="620">
+            </label>
+            <label class="tx-field">
+              <span>Height (px)</span>
+              <input id="new-height" type="number" class="tx-input" min="120" max="900" value="300">
+            </label>
+          </div>
+          <label class="tx-field" style="margin-top:8px;">
+            <span>Description</span>
+            <input id="new-desc" type="text" class="tx-input" value="Custom TabletopX documentary card animation.">
+          </label>
+          <div class="tx-check-row">
+            <label class="tx-check"><input id="new-bendable" type="checkbox"> Bendable paper flex</label>
+            <label class="tx-check"><input id="new-own-shadow" type="checkbox"> Has own shadow</label>
+            <label class="tx-check"><input id="new-overlay" type="checkbox"> Overlay tier (<code>z &gt;= 60</code>)</label>
+          </div>
+
+          <div class="tx-props-builder">
+            <div class="tx-inv-card-head">
+              <h3>Props Schema</h3>
+              <button id="add-prop-row" type="button" class="tx-mini-btn">+ Add Prop</button>
+            </div>
+            <div id="new-props-rows"></div>
+          </div>
+
+          <div class="tx-create-actions">
+            <button id="btn-create-plugin" type="button" class="tx-btn tx-btn-primary">Create &amp; Register Plugin</button>
+            <button id="btn-download-plugin" type="button" class="tx-btn">Download .js</button>
+          </div>
+          <div id="create-status" class="tx-status-banner" hidden></div>
+        </div>
+
+        <div class="tx-create-preview-card">
+          <div class="tx-inv-card-head">
+            <h3>Live Generated Plugin Code</h3>
+            <button id="btn-copy-code" type="button" class="tx-mini-btn">Copy JS</button>
+          </div>
+          <pre id="new-code-preview" class="tx-code-preview tx-mono"></pre>
         </div>
       </div>
     </section>
@@ -259,7 +474,8 @@
   <script>window.__TABLETOPX_MANUAL__ = true;</script>
   <script src="vendor/vendors.js"></script>
   <script src="themes/themes.js"></script>
-  <script src="motion.js"></script>
+  <script src="motion.js?v=lens2"></script>
+  <script src="kinetics.js"></script>
   <script src="components.js"></script>
   <script src="audio.js"></script>
   <script src="plugins/utils.js"></script>

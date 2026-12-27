@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -42,9 +44,58 @@ def extract_field(text: str, key: str, default: Any = None) -> Any:
     return default
 
 
+def extract_plugin_schemas(plugins_dir: Path) -> dict[str, dict[str, Any]]:
+    """Extract real propsSchema and sampleProps from each plugin JS via Node (zero extra deps)."""
+    node = shutil.which("node")
+    if not node:
+        return {}
+    js = r"""
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const dir = process.argv[1];
+const skip = new Set(['registry.js', 'utils.js', 'manifest.js', 'presets_500.js']);
+const out = {};
+for (const file of fs.readdirSync(dir).sort()) {
+  if (!file.endsWith('.js') || skip.has(file)) continue;
+  const code = fs.readFileSync(path.join(dir, file), 'utf-8');
+  if (!code.includes('TabletopPlugins.register(')) continue;
+  const sandbox = {
+    window: {
+      TabletopUtils: new Proxy({}, { get: () => () => ({}) }),
+      TabletopPlugins: {
+        register(def) {
+          out[file] = {
+            propsSchema: def.propsSchema || {},
+            sampleProps: def.sampleProps || {},
+          };
+        }
+      }
+    },
+    document: { createElement: () => ({ style: {}, appendChild() {}, setAttribute() {} }) },
+    Math, JSON, Array, Object, Number, String, Boolean, RegExp, Date, console,
+  };
+  try {
+    vm.runInNewContext(code, sandbox, { filename: file, timeout: 1000 });
+  } catch (_err) {
+    // Ignore runtime errors inside mount/update; register() runs synchronously at top level.
+  }
+}
+process.stdout.write(JSON.stringify(out));
+"""
+    res = subprocess.run([node, "-e", js, str(plugins_dir)], capture_output=True, text=True)
+    if res.returncode != 0 or not res.stdout.strip():
+        return {}
+    try:
+        return json.loads(res.stdout)
+    except ValueError:
+        return {}
+
+
 def scan_plugins(plugins_dir: Path = PLUGINS_DIR) -> tuple[list[str], list[dict[str, Any]]]:
     files: list[str] = []
     entries: list[dict[str, Any]] = []
+    schemas = extract_plugin_schemas(plugins_dir)
     for path in sorted(plugins_dir.glob("*.js")):
         if path.name in SKIP_FILES:
             continue
@@ -54,6 +105,7 @@ def scan_plugins(plugins_dir: Path = PLUGINS_DIR) -> tuple[list[str], list[dict[
         plugin_id = extract_field(text, "id", path.stem)
         raw_cat = extract_field(text, "category", "editorial_paper")
         cat = CATEGORY_MAP.get(raw_cat, raw_cat)
+        meta = schemas.get(path.name) or {}
         files.append(path.name)
         entries.append(
             {
@@ -74,6 +126,8 @@ def scan_plugins(plugins_dir: Path = PLUGINS_DIR) -> tuple[list[str], list[dict[
                 if re.search(r"defaultSize\s*:\s*\[([^\]]+)\]", text)
                 else [580, 260],
                 "description": extract_field(text, "description", ""),
+                "propsSchema": meta.get("propsSchema", {}),
+                "sampleProps": meta.get("sampleProps", {}),
             }
         )
     return files, entries

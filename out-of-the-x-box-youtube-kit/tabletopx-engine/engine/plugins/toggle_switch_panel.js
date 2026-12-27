@@ -44,7 +44,7 @@
       const { item } = ctx;
       const toggleAt = item.toggle_at !== undefined ? U.num(item.toggle_at) : U.num(item.enter_at, 0) + 1.0;
       const isOn = t >= toggleAt;
-      const p = U.outCubic(U.phase(t, toggleAt, 0.14));
+      const p = U.outBack(U.phase(t, toggleAt, 0.16), 1.35);
       const tilt = isOn ? U.lerp(-14, 14, p) : -14;
       state.toggle.classList.toggle("on", isOn);
       state.toggle.style.transform = `perspective(500px) rotateX(${tilt.toFixed(1)}deg)`;

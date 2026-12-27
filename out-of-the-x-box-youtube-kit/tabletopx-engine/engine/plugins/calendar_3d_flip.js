@@ -19,6 +19,7 @@
       day: { type: "string", default: "17" },
       to_day: { type: "string", default: "14" },
       year: { type: "string", default: "2026" },
+      to_year: { type: "string", default: "" },
       flip_at: { type: "number", default: 1.1 },
       flip_duration: { type: "number", default: 0.5 },
     },
@@ -47,7 +48,7 @@
       const footer = U.el("div", { className: "cal-footer" }, item.year ?? "2026");
       cal.appendChild(footer);
       U.addGrain(cal);
-      return { node: cal, header, under, over };
+      return { node: cal, header, under, over, footer };
     },
     update(ctx, t, state) {
       const { item } = ctx;
@@ -56,6 +57,9 @@
       const p = U.phase(t, flipAt, dur);
       const eased = U.outCubic(p);
       state.header.textContent = p > 0.5 && item.to_month ? item.to_month : (item.month || "NOVEMBER");
+      if (state.footer && item.to_year) {
+        state.footer.textContent = p > 0.5 ? String(item.to_year) : String(item.year ?? "2026");
+      }
       state.under.textContent = String(item.to_day ?? item.day ?? "14");
       state.over.textContent = String(item.day ?? "17");
       if (p < 0.001) {

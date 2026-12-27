@@ -29,8 +29,21 @@
     mount(ctx) {
       const { item, width, height } = ctx;
       const variant = ["crimson", "dark", "amber"].includes(item.variant) ? item.variant : "light";
-      const card = U.el("div", { className: `paper-card paper-${variant} torn-paper` });
-      card.style.setProperty("--torn-points", U.makeTornPolygon(item.id, width, height));
+      const tornSides = item.tornSides || "all";
+      const lip = item.lip !== undefined ? item.lip : (variant === "light" ? 1.6 : 3.2);
+      const pair = U.makeTornPair(item.id, width, height, { tornSides, lip, jag: item.jag || 15 });
+
+      const shell = U.el("div", { className: "torn-sheet torn-paper" });
+      shell.style.setProperty("--torn-points", pair.outer);
+      shell.style.clipPath = `polygon(${pair.outer})`;
+
+      const pulp = U.el("div", { className: "torn-fiber-base" });
+      pulp.style.clipPath = `polygon(${pair.outer})`;
+
+      const isCompactBadge = !item.label && !item.subline && height <= 180;
+      const alignCenter = item.align === "center" || (isCompactBadge && variant === "crimson");
+      const card = U.el("div", { className: `torn-face-inner paper-card paper-${variant}${isCompactBadge ? " paper-badge-compact" : ""}${alignCenter ? " paper-center" : ""}` });
+      card.style.clipPath = `polygon(${pair.inner})`;
       if (item.label) {
         const kicker = U.el("div", { className: "paper-kicker" }, item.label);
         if (item.label_color) kicker.style.setProperty("--paper-kicker-color", item.label_color);
@@ -39,7 +52,9 @@
       card.appendChild(U.el("h2", { className: "paper-headline" }, item.headline || "HEADLINE"));
       if (item.subline) card.appendChild(U.el("p", { className: "paper-subline" }, item.subline));
       U.addGrain(card);
-      return { node: card };
+
+      shell.append(pulp, card);
+      return { node: shell };
     },
   });
 })();

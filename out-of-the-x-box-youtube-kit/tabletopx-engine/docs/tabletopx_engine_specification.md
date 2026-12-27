@@ -1,8 +1,17 @@
 # TabletopX — Reusable Local 2.5D Paper-Cutout Documentary Animation Engine
 
-> **Document Type:** Complete Engineering Specification & Reusable AI-Agent Build Prompt  
+> **Document Type:** Authoritative Engineering Specification & Reusable AI-Agent Contract  
 > **Default Brand Theme:** `ᴏᴜᴛ ᴏғ ᴛʜᴇ 𝑥 ʙᴏx` (`@outofthexbox`)  
-> **Target Output:** Deterministic `1920×1080 @ 60fps` MP4 (H.264 / AAC) with synchronized procedural paper-foley audio.
+> **Target Output:** Deterministic `1920×1080 @ 60fps` MP4 (H.264 / AAC 48 kHz) with synchronized foley, mood BGM, room tone, and narration.  
+> **Current Baseline Counts (generated from catalog):** `50` self-registering plugins, `500` presets (`561` valid types), `11` procedural foley WAV cues, `16` bundled offline `.woff2` fonts.
+
+### 0. Authoritative Operating Modes & Offline Boundary (Current Contract)
+- **Mode 1 — Fully Automated (`--mode auto`):** Requires `episodes/<name>/input/voiceover.wav` and timed `episodes/<name>/input/script.ssml`. Uses procedural visuals from the 50-plugin / 500-preset catalog (`catalog_index.json` + `catalog.json` with extracted `propsSchema` and `sampleProps`).
+- **Mode 2 — Semi-Automated (`--mode semi`):** Requires `input/voiceover.wav` and `input/script.ssml`. Accepts user-supplied images, screenshots, PDFs, saved HTML, audio, and video via `python engine/cli.py ingest-media --episode episodes/<name>`, preserves originals in `input/`, records SHA-256 hashes + license/attribution in `media/manifest.json` and `media/SOURCES.md`, maps candidates to narration beats in `media/beat_mapping.json` with human review (`--approve` / `--reject`), and falls back to procedural animation where unmapped.
+- **Preview Mode (`--mode preview`):** Used for sample fixtures without voiceover/SSML (`ep01_opening_preview`, `ep02_reference_showcase`); missing VO/SSML emit `WARN` instead of `ERROR`.
+- **Strict Offline Boundary:** `validate.py` and `render.py` reject remote `http://`, `https://`, and `ftp://` media URLs across `items`, `cutaways`, and `coin_piles`. Optional URL capture lives **solely** in `ingest-media --fetch-url <url>`.
+- **Canonical Audio Layout (`audio/audio_manifest.json`):** Track 1 VO (`-14 LUFS`), Track 2 mood BGM from `audio/bgm/{tension,mystery,analytical,reveal,calm}/` (overrideable with `--audio-root`) with `2.0s` crossfades, sidechain ducking (`-18 dB` ducked / `-20 dB` unducked), and **timed silence** for missing moods so later chapters never shift; Track 3 procedural 11-cue foley (`engine/sfx/`); Track 4 `audio/room_tone/` (`-32 dB`).
+- **Canonical CLI:** `python engine/cli.py render --storyboard <path> --voiceover <path>` (`--strict` / `--allow-silent-preview` / `--draft` / `--audio-root`), `python engine/cli.py prep-media --episode <dir>`, `python engine/cli.py validate <dir> --mode auto|semi|preview`, `python engine/cli.py ingest-media --episode <dir>`.
 
 ---
 
